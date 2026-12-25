@@ -4,6 +4,9 @@ BT (Bilgi Teknolojileri) sınıfları için çapraz platformlu bilgisayar yönet
 uygulaması. **Windows** ve **Pardus (Linux)** üzerinde çalışır; sınıf bilgisayarları
 Supabase üzerinden uzaktan yönetilir.
 
+> Ayrıntılı kullanım rehberi (e-Okul aktarımı, nöbet, dijital pano, ortak ayarlar,
+> APT deposu, sorun giderme): [WIKI.md](WIKI.md) · Web: https://optimuslock.netlify.app
+
 ## Özellikler
 
 | Özellik | Açıklama |
