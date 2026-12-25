@@ -1,0 +1,12 @@
+#!/bin/sh
+# OptimusLock AppImage AppRun
+# Kütüphane ve eklenti yollarını paket içine yönlendirir.
+HERE="$(dirname "$(readlink -f "$0")")"
+
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_PLUGIN_PATH="$HERE/usr/plugins"
+export XDG_DATA_DIRS="$HERE/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+# Eklenti (platform) yolu; emin olmak için ayrıca işaret edilir
+export QT_QPA_PLATFORM_PLUGIN_PATH="$HERE/usr/plugins/platforms"
+
+exec "$HERE/usr/bin/OptimusLock" "$@"

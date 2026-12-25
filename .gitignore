@@ -1,0 +1,41 @@
+# Derleme çıktıları ve bağımlılıklar
+build/
+build-linux/
+dist/
+*.user
+*.pro.user
+CMakeLists.txt.user
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.obj
+*.exe
+*.deb
+*.AppImage
+*.apk
+*.run
+
+# Flutter
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.flutter-plugins-dependencies.*
+build/
+.idea/
+*.iml
+mobile/android/.gradle/
+veli/android/.gradle/
+mobile/android/app/debug/
+mobile/android/app/profile/
+mobile/android/app/release/
+veli/android/app/debug/
+veli/android/app/profile/
+veli/android/app/release/
+
+# Editör / işletim sistemi
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

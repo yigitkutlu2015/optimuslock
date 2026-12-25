@@ -21,6 +21,11 @@ Supabase üzerinden uzaktan yönetilir.
 | **Yoklama & etkinlik** | Öğretmen mobil uygulamada tarih/derse göre yoklama (`var`/`yok`/`geç`/`izinli`) ve 0–5 etkinlik puanı |
 | **Veli bildirimi** | Gün sonunda devamsızlık/etkinlik özetleri ayrı **Veli** uygulamasına iletilir |
 | **Ders programı** | Haftalık ders programı yönetimi (öğretmen mobil + veli görünümü) |
+| **Yönetim (ana program)** | Ayrı program `OptimusLockYonetim`: öğrenci listesi, veli kodu/PIN üretimi, e-Okul'dan toplu aktarım, nöbet yönetimi, pano duyuruları, ortak ayarlar |
+| **e-Okul aktarımı** | Sınıf listesini kopyala-yapıştır (TSV/CSV); başlık eşleme, önizleme, aynı sınıf+numarada tekilleştirme, toplu ekleme, isteğe bağlı veli kodu üretimi |
+| **Nöbet sistemi** | Sıralı öğretmen listesi (↑/↓), tarih bazlı nöbet görevleri, döngüsel otomatik dağıtım (`nobet.gunluk`, `nobet.yer`, `nobet.son_index`) |
+| **Dijital Pano** | Ayrı program `OptimusLockPano`: tam ekran saat ve Türkçe uzun tarih, içinde bulunulan ve sıradaki ders, duyuru karuseli (10 sn), yoklama özeti, 30 sn'de bir yenileme |
+| **Ortak ayarlar** | `ayarlar` tablosu (`kurum_kodu + anahtar`); Pano, Veli ve diğer programlar aynı ayarları okur |
 | **Rol bazlı arayüz** | Öğretmen: izleme ekranı + masaüstü kısayolu · Öğrenci: yalnızca tepsi simgesi (penceresiz) |
 
 ## İlk Kurulum
@@ -30,6 +35,10 @@ Supabase üzerinden uzaktan yönetilir.
    Bu; `devices`, `commands`, `blocklist`, `share_files`, `students`, `yoklama`,
    `etkinlik`, `ders_programi`, `veli_bildirim` tablolarını, RLS
    politikalarını ve `optimuslock-shares` depolama bucket'ını kurar.
+   Yeni modüller (e-Okul aktarımı, nöbet, pano duyuruları, ortak ayarlar) için
+   ardından [`supabase/schema-ek.sql`](supabase/schema-ek.sql) dosyasını da
+   çalıştırın (`students.tc_no`, `students.ogrenci_no`, `nobet_ogretmen`,
+   `nobet_gorev`, `pano_duyuru`, `ayarlar` tabloları — idempotent).
    (Eski `duyurular` tablosu bu şema ile otomatik düşürülür.)
    **Kayıt onay e-postaları** sizin e-posta adresinizden gönderilsin ise
    [`supabase/EMAIL-AYAR.md`](supabase/EMAIL-AYAR.md) kılavuzundaki SMTP
@@ -158,6 +167,37 @@ Betik:
 4. Dosyaları dağıtır: `/usr/lib/OptimusLock/` (ikili + `lib/` + `plugins/`)
    + `/usr/bin/OptimusLock` açtırıcısı + masaüstü girişi + hicolor ikonu.
 5. `dpkg-deb` ile `dist/optimuslock_<sürüm>_amd64.deb` üretir.
+
+### Yardımcı programlar (Yönetim + Dijital Pano)
+
+Aynı kök `CMakeLists.txt` iki ek hedef derler:
+
+| Hedef | Exe | Paket | Açıklama |
+|---|---|---|---|
+| Yönetim | `OptimusLockYonetim` | `optimuslock-yonetim` | Ana program: öğrenci, e-Okul aktarımı, nöbet, pano duyuruları, ayarlar |
+| Pano | `OptimusLockPano` | `optimuslock-pano` | Tam ekran dijital pano (saat, ders programı, duyurular, yoklama) |
+
+```bash
+# Windows: iki hedefi derle + windeployqt ile payload hazırla + NSIS kurulumları
+cmake --build C:\olbuild\OptimusLock-build --target OptimusLockYonetim OptimusLockPano
+windeployqt --release --dir C:\olbuild\opt-yonetim C:\olbuild\opt-yonetim\OptimusLockYonetim.exe
+windeployqt --release --dir C:\olbuild\opt-pano    C:\olbuild\opt-pano\OptimusLockPano.exe
+powershell -ExecutionPolicy Bypass -File installer\build_yardimci.ps1
+#   → dist\OptimusLock Yönetim Setup 1.0.0.exe + dist\OptimusLock Pano Setup 1.0.0.exe
+
+# Linux (WSL Debian 12): hedefleri derle + fat .deb paketleri
+cmake --build build-linux --target OptimusLockYonetim OptimusLockPano
+bash linux/build_deb_ek.sh hepsi     # dist/optimuslock-yonetim_*.deb + optimuslock-pano_*.deb
+```
+
+APT deposu standart `dists/` düzenindedir (`linux/make_repo.sh`):
+
+```bash
+echo 'deb [trusted=yes] https://optimuslock.netlify.app/apt pardus main' \
+  | sudo tee /etc/apt/sources.list.d/optimuslock.list
+sudo apt update
+sudo apt install optimuslock optimuslock-yonetim optimuslock-pano
+```
 
 > **glibc notu:** Paket, derlendiği ortamın glibc'ini gerektirir. En
 > taşınabilir paket **hedefe yakın/eski glibc'li bir ortamda** derlenir.

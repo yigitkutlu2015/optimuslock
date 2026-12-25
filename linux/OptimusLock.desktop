@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=OptimusLock
+Name[tr]=OptimusLock
+GenericName=Computer Monitoring
+GenericName[tr]=Bilgisayar İzleme
+Comment=BT sınıfı bilgisayar izleme, kilitleme ve engelleme
+Comment[tr]=BT sınıfı bilgisayar izleme, kilitleme ve engelleme
+Keywords=monitoring;classroom;lock;block;education;
+Keywords[tr]=izleme;sınıf;kilitleme;engelleme;öğretmen;okul;bilgisayar;
+Exec=OptimusLock
+Icon=OptimusLock
+Terminal=false
+Categories=Education;System;Utility;
+StartupNotify=true
+StartupWMClass=OptimusLock

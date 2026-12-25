@@ -1,0 +1,4409 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OptimusLock — BT Sınıfı Bilgisayar İzleme ve Yönetim Sistemi</title>
+<meta name="description" content="OptimusLock: Windows ve Pardus için sınıf bilgisayarlarını Supabase üzerinden uzaktan yönetin — canlı ekran izleme, ekran kilidi, web/uygulama engelleme ve dosya paylaşımı.">
+<meta property="og:title" content="OptimusLock — BT Sınıfı Bilgisayar Yönetimi">
+<meta property="og:description" content="Canlı ekran izleme, uzaktan kilitleme, engelleme ve dosya paylaşımı. Windows + Pardus.">
+<meta property="og:type" content="website">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%232563EB"/><circle cx="32" cy="32" r="13" fill="none" stroke="%23fff" stroke-width="9"/></svg>'>
+<style>
+:root{
+  --blue:#2563EB; --blue-dark:#1D4ED8; --blue-light:#EFF6FF;
+  --ink:#0F172A; --navy:#0B1220; --slate:#475569; --muted:#64748B;
+  --line:#E2E8F0; --bg:#F8FAFC; --white:#fff;
+  --green:#22C55E; --amber:#F59E0B;
+  --radius:14px; --shadow:0 10px 30px rgba(15,23,42,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+img,svg{display:block}
+a{color:inherit;text-decoration:none}
+.container{width:min(1140px,92%);margin:0 auto}
+section{padding:84px 0}
+
+/* ---------- Üst menü ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.2px}
+.brand .logo{width:34px;height:34px;border-radius:9px;flex:none}
+.nav-links{display:flex;gap:26px;margin-left:auto;align-items:center}
+.nav-links a{font-size:15px;font-weight:500;color:var(--slate);transition:color .15s;white-space:nowrap}
+.nav-links a:hover{color:var(--blue)}
+.nav-links .btn{display:none}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:11px 22px;border-radius:10px;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.35)}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btn-ghost:hover{background:rgba(255,255,255,.16)}
+.btn-outline{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-outline:hover{background:var(--blue-light)}
+.nav .btn{padding:9px 18px}
+.hamburger{display:none;background:none;border:0;cursor:pointer;padding:8px;margin-left:auto}
+.hamburger span{display:block;width:24px;height:2.5px;background:var(--ink);border-radius:2px;margin:5px 0;transition:.25s}
+.hamburger.open span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+
+/* ---------- Hero ---------- */
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden;padding:96px 0 84px}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 40%,transparent 100%);mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 40%,transparent 100%)}
+.hero::after{content:"";position:absolute;width:560px;height:560px;right:-160px;top:-220px;background:radial-gradient(circle,rgba(37,99,235,.35),transparent 65%);pointer-events:none}
+.hero-inner{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(37,99,235,.18);border:1px solid rgba(96,165,250,.4);color:#BFDBFE;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;margin-bottom:22px}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.hero h1{font-size:clamp(32px,4.6vw,54px);line-height:1.12;letter-spacing:-1.2px;font-weight:800;margin-bottom:18px}
+.hero h1 em{font-style:normal;color:#60A5FA}
+.hero p.lead{font-size:18px;color:#94A3B8;max-width:540px;margin-bottom:32px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px}
+.stats{display:flex;gap:36px;flex-wrap:wrap}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.stat span{font-size:13.5px;color:#94A3B8}
+
+/* ---------- Uygulama maketi ---------- */
+.mock{background:#fff;border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden;transform:rotate(.4deg);color:var(--ink)}
+.mock-title{display:flex;align-items:center;gap:8px;background:#F1F5F9;padding:9px 14px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--slate)}
+.mock-title .tl{display:flex;gap:6px;margin-right:6px}
+.mock-title .tl i{width:10px;height:10px;border-radius:50%;display:block}
+.mock-tools{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center}
+.mock-tools .tool{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--slate);background:#F8FAFC;border:1px solid var(--line);padding:5px 9px;border-radius:7px}
+.mock-tools .tool.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.mock-search{margin-left:auto;font-size:11px;color:var(--muted);background:#F8FAFC;border:1px solid var(--line);border-radius:7px;padding:5px 10px;min-width:130px}
+.mock-body{padding:14px;background:#F8FAFC}
+.mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mcard{background:#fff;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;transition:.2s}
+.mcard.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.mcard .scr{background:linear-gradient(135deg,#1E293B,#0F172A);height:52px;display:flex;align-items:center;justify-content:center}
+.mcard .scr svg{width:22px;height:22px;opacity:.55}
+.mcard .meta{padding:7px 9px;font-size:10.5px}
+.mcard .meta .nm{display:flex;align-items:center;gap:5px;font-weight:700}
+.mcard .meta .nm i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+.mcard.off .meta .nm i{background:#CBD5E1}
+.mcard .meta .sub{color:var(--muted);font-size:9.5px;margin-top:2px}
+.mock-status{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);background:#fff;border-top:1px solid var(--line);padding:7px 14px}
+.live-badge{position:absolute;right:-14px;top:-16px;background:#fff;color:var(--green);font-size:12px;font-weight:700;padding:8px 14px;border-radius:999px;box-shadow:var(--shadow);display:flex;align-items:center;gap:7px}
+.live-badge i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.mock-wrap{position:relative}
+
+/* ---------- Bölüm başlıkları ---------- */
+.sec-head{text-align:center;max-width:660px;margin:0 auto 52px}
+.sec-head .kicker{color:var(--blue);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:10px}
+.sec-head h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.8px;line-height:1.2;margin-bottom:14px}
+.sec-head p{color:var(--muted);font-size:17px}
+
+/* ---------- Özellikler ---------- */
+.features{background:#fff}
+.f-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.f-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;transition:.2s}
+.f-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#C7D2FE;background:#fff}
+.f-ico{width:46px;height:46px;border-radius:11px;background:var(--blue-light);color:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.f-ico svg{width:24px;height:24px}
+.f-card h3{font-size:16.5px;margin-bottom:7px;letter-spacing:-.2px}
+.f-card p{font-size:14.5px;color:var(--muted)}
+
+/* ---------- Nasıl çalışır ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;position:relative}
+.steps.steps-4{grid-template-columns:repeat(4,1fr)}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px;position:relative}
+.step .num{width:42px;height:42px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.step h3{font-size:18px;margin-bottom:8px}
+.step p{color:var(--muted);font-size:15px}
+.step code{background:#F1F5F9;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13px;font-family:Consolas,"Courier New",monospace;color:var(--blue-dark)}
+
+/* ---------- İndir ---------- */
+.download{background:var(--navy);color:#fff}
+.download .sec-head h2{color:#fff}
+.download .sec-head p{color:#94A3B8}
+.d-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.d-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:30px 26px;position:relative;transition:.2s;display:flex;flex-direction:column}
+.d-card:hover{transform:translateY(-5px);border-color:rgba(96,165,250,.5);background:rgba(255,255,255,.08)}
+.d-card.best{border-color:var(--blue);background:rgba(37,99,235,.12)}
+.d-badge{position:absolute;top:-12px;right:18px;background:var(--blue);color:#fff;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:999px;display:none}
+.d-card.best .d-badge{display:block}
+.d-ico{width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;margin-bottom:18px;color:#93C5FD}
+.d-ico svg{width:26px;height:26px}
+.d-card h3{font-size:19px;margin-bottom:4px}
+.d-card .meta{font-size:13.5px;color:#94A3B8;margin-bottom:16px}
+.d-card ul{list-style:none;font-size:14px;color:#CBD5E1;margin-bottom:24px}
+.d-card ul li{padding:5px 0 5px 24px;position:relative}
+.d-card ul li::before{content:"";position:absolute;left:0;top:11px;width:14px;height:8px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+.d-card .btn{margin-top:auto;justify-content:center}
+.d-note{margin-top:14px;font-size:12.5px;color:#64748B;text-align:center}
+.hashline{margin-top:40px;text-align:center;font-size:13px;color:#64748B;font-family:Consolas,monospace;word-break:break-all}
+
+/* ---------- Güvenlik ---------- */
+.sec-2col{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.g-list{list-style:none}
+.g-list li{display:flex;gap:14px;padding:15px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+.g-list li:last-child{border-bottom:0}
+.g-list .ck{width:24px;height:24px;border-radius:50%;background:#DCFCE7;color:#16A34A;flex:none;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.g-list .ck svg{width:13px;height:13px}
+.g-list b{display:block;font-size:15.5px}
+.g-list span{color:var(--muted);font-size:14.5px}
+.code{background:var(--navy);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);overflow:auto}
+.code .cap{display:flex;gap:6px;margin-bottom:14px}
+.code .cap i{width:10px;height:10px;border-radius:50%;display:block}
+.code pre{color:#CBD5E1;font-family:Consolas,"Courier New",monospace;font-size:13.5px;line-height:1.75;white-space:pre-wrap}
+.code .kw{color:#7DD3FC}.code .str{color:#86EFAC}.code .cm{color:#64748B}
+
+/* ---------- SSS ---------- */
+.faq{background:#fff}
+.acc{max-width:780px;margin:0 auto}
+.acc details{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--bg);overflow:hidden}
+.acc details[open]{background:#fff;box-shadow:var(--shadow)}
+.acc summary{cursor:pointer;list-style:none;padding:18px 22px;font-weight:600;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";font-size:22px;color:var(--blue);font-weight:400;transition:.2s;flex:none}
+.acc details[open] summary::after{transform:rotate(45deg)}
+.acc .ans{padding:0 22px 20px;color:var(--muted);font-size:15px}
+
+/* ---------- Yasal ---------- */
+.legal{background:var(--bg);border-top:1px solid var(--line)}
+.legal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.legal-grid details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.legal-grid summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between}
+.legal-grid summary::-webkit-details-marker{display:none}
+.legal-grid summary::after{content:"▾";color:var(--blue);transition:.2s}
+.legal-grid details[open] summary::after{transform:rotate(180deg)}
+.legal-grid p{margin-top:12px;font-size:14px;color:var(--muted)}
+.legal-note{text-align:center;font-size:13.5px;color:var(--muted);margin-top:26px}
+
+/* ---------- Footer ---------- */
+footer{background:var(--navy);color:#94A3B8;padding:56px 0 30px;font-size:14.5px}
+.f-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.1)}
+footer .brand{color:#fff;margin-bottom:12px}
+footer p{max-width:300px;font-size:14px}
+footer h4{color:#fff;font-size:14px;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+footer ul{list-style:none}
+footer ul li{margin-bottom:9px}
+footer ul a:hover{color:#60A5FA}
+.f-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;font-size:13.5px;color:#64748B}
+
+/* ---------- Kayıt / Giriş ---------- */
+.register{background:#fff;border-top:1px solid var(--line)}
+.reg-grid{display:grid;grid-template-columns:1fr 460px;gap:56px;align-items:start}
+.reg-info .kicker{color:var(--blue);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:10px}
+.reg-info h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.8px;line-height:1.2;margin-bottom:14px}
+.reg-info>p{color:var(--muted);font-size:16.5px;margin-bottom:22px}
+.reg-note{margin-top:20px;background:var(--blue-light);border:1px solid #BFDBFE;border-radius:12px;padding:16px 18px;font-size:14px;color:#1E3A8A}
+.reg-note b{display:block;margin-bottom:4px}
+.auth-card{background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;position:sticky;top:88px}
+.auth-tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.auth-tabs button{flex:1;padding:16px 8px;border:0;background:none;font:inherit;font-weight:600;font-size:15.5px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:.15s}
+.auth-tabs button:hover{color:var(--ink)}
+.auth-tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.auth-body{padding:26px 28px 30px}
+.auth-body h3{font-size:19px;letter-spacing:-.3px;margin-bottom:6px}
+.auth-body .sub{font-size:14px;color:var(--muted);margin-bottom:18px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--slate)}
+.fld input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit;outline:none;background:#fff;transition:.15s}
+.fld input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.auth-msg{display:none;font-size:13.5px;border-radius:10px;padding:11px 14px;margin-bottom:14px;line-height:1.55;word-break:break-word}
+.auth-msg.show{display:block}
+.auth-msg.ok{background:#DCFCE7;color:#15803D;border:1px solid #BBF7D0}
+.auth-msg.err{background:#FEE2E2;color:#B91C1C;border:1px solid #FECACA}
+.auth-msg.info{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+.auth-card .btn{width:100%;justify-content:center}
+.auth-hint{font-size:12.5px;color:var(--muted);margin-top:14px;text-align:center;line-height:1.5}
+.auth-alt{margin-top:16px;text-align:center;font-size:13.5px;color:var(--muted)}
+.auth-alt a{color:var(--blue);font-weight:600;cursor:pointer}
+.auth-alt a:hover{text-decoration:underline}
+.hidden{display:none !important}
+.dash-file{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px dashed var(--blue);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.dash-file .df-ico{width:44px;height:44px;border-radius:10px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;flex:none;font-size:20px}
+.dash-file b{display:block;font-size:14.5px;font-family:Consolas,monospace;word-break:break-all}
+.dash-file span{font-size:12.5px;color:var(--muted)}
+.dash-steps{list-style:none;margin-bottom:18px;font-size:14px;color:var(--slate)}
+.dash-steps li{padding:7px 0 7px 26px;position:relative;border-bottom:1px dashed var(--line)}
+.dash-steps li:last-child{border-bottom:0}
+.dash-steps li::before{content:"";position:absolute;left:2px;top:13px;width:12px;height:7px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+.dash-actions{display:flex;gap:10px}
+.dash-actions .btn{flex:1}
+.dash-actions .btn-outline{background:#fff}
+.kurum-row{display:flex;gap:10px}
+.kurum-row .fld{flex:1;margin-bottom:0}
+
+/* ---------- Duyarlı ---------- */
+@media(max-width:980px){
+  .hero-inner{grid-template-columns:1fr;gap:48px}
+  .f-grid{grid-template-columns:repeat(2,1fr)}
+  .d-grid,.steps,.legal-grid{grid-template-columns:1fr}
+  .sec-2col{grid-template-columns:1fr;gap:34px}
+  .reg-grid{grid-template-columns:1fr;gap:36px}
+  .auth-card{position:static}
+  .steps.steps-4{grid-template-columns:1fr}
+  .f-top{grid-template-columns:1fr 1fr}
+  /* Mobil menü — hero ile aynı kırılım noktası */
+  .nav-links{position:fixed;inset:68px 0 auto 0;background:#fff;flex-direction:column;gap:0;padding:10px 0;border-bottom:1px solid var(--line);transform:translateY(-130%);transition:.3s;box-shadow:var(--shadow)}
+  .nav-links.show{transform:translateY(0)}
+  .nav-links a{padding:14px 24px;width:100%;font-size:16px}
+  .nav-links .btn{display:inline-flex;margin:10px 24px;width:calc(100% - 48px);justify-content:center}
+  .hamburger{display:block}
+  .nav .btn.desk{display:none}
+}
+@media(max-width:720px){
+  section{padding:64px 0}
+  .f-grid{grid-template-columns:1fr}
+  .mock-grid{grid-template-columns:repeat(2,1fr)}
+  .stats{gap:24px}
+  .f-top{grid-template-columns:1fr}
+}
+/* ================= YAPAY ZEKA YARDIMCISI ================= */
+.ol-fab{position:fixed;right:22px;bottom:22px;z-index:900;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:var(--blue);color:#fff;box-shadow:0 10px 30px rgba(37,99,235,.42);display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s}
+.ol-fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 14px 34px rgba(37,99,235,.5)}
+.ol-fab svg{width:26px;height:26px}
+.ol-fab .ol-fab-x{display:none}
+.ol-fab.open .ol-fab-bubble{display:none}
+.ol-fab.open .ol-fab-x{display:block}
+.ol-panel{position:fixed;right:22px;bottom:92px;z-index:900;width:380px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 130px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(15,23,42,.24);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(16px) scale(.97);pointer-events:none;transition:.22s ease}
+.ol-panel.open{opacity:1;transform:none;pointer-events:auto}
+.ol-head{background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px}
+.ol-head .ol-ava{width:38px;height:38px;border-radius:11px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ol-head .ol-ava svg{width:22px;height:22px}
+.ol-head b{display:block;font-size:15px}
+.ol-head span{font-size:12px;color:#93C5FD;display:flex;align-items:center;gap:6px}
+.ol-head .ol-dot{width:7px;height:7px;border-radius:50%;background:#34D399;display:inline-block}
+.ol-clear{margin-left:auto;background:rgba(255,255,255,.12);border:0;color:#cbd5e1;font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer;transition:.15s}
+.ol-clear:hover{background:rgba(255,255,255,.24);color:#fff}
+.ol-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#F8FAFC;scroll-behavior:smooth}
+.ol-msgs::-webkit-scrollbar{width:6px}
+.ol-msgs::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.ol-m{max-width:86%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.55;animation:olIn .25s ease}
+.ol-m.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.ol-m.user{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.ol-m b{color:var(--blue)}
+.ol-m.user b{color:#fff}
+.ol-m a{color:var(--blue);font-weight:600;text-decoration:none}
+.ol-m a:hover{text-decoration:underline}
+@keyframes olIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ol-typing{display:flex;gap:5px;align-items:center;padding:13px 16px !important}
+.ol-typing i{width:7px;height:7px;border-radius:50%;background:#94A3B8;animation:olBlink 1.2s infinite}
+.ol-typing i:nth-child(2){animation-delay:.2s}
+.ol-typing i:nth-child(3){animation-delay:.4s}
+@keyframes olBlink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.ol-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 4px;align-self:flex-start;max-width:100%}
+.ol-chip{background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;font-size:12.5px;font-weight:500;padding:7px 12px;border-radius:999px;cursor:pointer;transition:.15s;animation:olIn .3s ease}
+.ol-chip:hover{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-1px)}
+.ol-foot{border-top:1px solid var(--line);padding:12px;background:#fff;display:flex;gap:8px;align-items:center}
+.ol-foot input{flex:1;border:1px solid var(--line);background:#F8FAFC;border-radius:11px;padding:11px 14px;font-size:14px;outline:none;transition:.15s;font-family:inherit}
+.ol-foot input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.ol-foot button{width:42px;height:42px;border:0;border-radius:11px;background:var(--blue);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ol-foot button:hover{background:#1D4ED8;transform:translateY(-1px)}
+.ol-foot button svg{width:19px;height:19px}
+.ol-note{font-size:11px;color:#94A3B8;text-align:center;padding:0 14px 10px;background:#fff}
+@media(max-width:560px){
+  .ol-panel{right:12px;left:12px;width:auto;bottom:84px;height:min(560px,calc(100vh - 110px))}
+  .ol-fab{right:16px;bottom:16px}
+}
+
+/* ================= ŞİFREMİ UNUTTUM / YENİ ŞİFRE ================= */
+.forgot-line{margin-top:10px;text-align:right}
+.forgot-line a{color:var(--blue);font-size:13px;font-weight:600;cursor:pointer}
+.forgot-line a:hover{text-decoration:underline}
+
+/* ================= KONTROL PANELİ (giriş sonrası) ================= */
+#navKontrol{display:none;font-weight:700}
+body.authed #navKontrol{display:inline;color:var(--blue)}
+#kontrol{display:none;border-top:1px solid var(--line);background:linear-gradient(180deg,#F8FAFC 0%,#fff 100%)}
+body.authed #kontrol{display:block}
+
+/* ---------- Yeni cihaz ekleme (QR) ---------- */
+.enroll-card{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;gap:24px;align-items:center;box-shadow:var(--shadow)}
+.enroll-card .qr-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;line-height:0;flex-shrink:0}
+.enroll-card .qr-card img{display:block;width:150px;height:150px;image-rendering:pixelated}
+.enroll-txt h3{font-size:17.5px;letter-spacing:-.3px;margin-bottom:6px}
+.enroll-txt p{color:var(--muted);font-size:14.5px;max-width:560px;margin:0}
+.enroll-txt .dev-msg{margin-top:8px}
+@media(max-width:760px){
+  .enroll-card{flex-direction:column;text-align:center}
+  .enroll-txt p{margin-inline:auto}
+}
+.ctrl-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:26px}
+.ctrl-info{font-size:15px;color:var(--slate)}
+.ctrl-info b{color:var(--ink)}
+.ctrl-tools{display:flex;gap:12px;align-items:center}
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.dev-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.dev-top{display:flex;align-items:center;gap:12px}
+.dev-ava{width:44px;height:44px;border-radius:12px;background:#EFF6FF;border:1px solid #DBEAFE;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.dev-name{font-weight:700;font-size:15.5px;line-height:1.3}
+.dev-sub{font-size:12.5px;color:var(--muted)}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px}
+.badge.on{background:#DCFCE7;color:#15803D}
+.badge.off{background:#F1F5F9;color:#64748B}
+.badge.locked{background:#FEE2E2;color:#B91C1C}
+.badge.unlocked{background:#EFF6FF;color:#1D4ED8}
+.dev-meta{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--slate)}
+.dev-meta b{color:var(--ink);font-weight:600}
+.dev-acts{display:flex;gap:8px;margin-top:auto}
+.dev-acts .btn{flex:1;font-size:13.5px;padding:10px 12px}
+.dev-msg{font-size:12.5px;min-height:16px}
+.dev-msg.ok{color:#15803D}
+.dev-msg.err{color:#B91C1C}
+.ctrl-empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:42px 24px;text-align:center;color:var(--muted);font-size:15px}
+.ctrl-empty b{color:var(--ink)}
+@media(max-width:980px){.dev-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ================= ÜST MENÜ ================= -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#anasayfa">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2563EB"/><circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="9"/></svg>
+      OptimusLock
+    </a>
+    <button class="hamburger" id="hamburger" aria-label="Menü" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#nasil">Nasıl Çalışır</a>
+      <a href="#indir">İndir</a>
+      <a href="#guvenlik">Güvenlik</a>
+      <a href="#sss">SSS</a>
+      <a href="#wiki">Wiki</a>
+      <a id="navKontrol" href="#kontrol">Kontrol Paneli</a>
+      <a class="btn btn-primary" href="#kayit">Kayıt Ol</a>
+    </nav>
+    <a class="btn btn-primary desk" href="#kayit" style="margin-left:0">Kayıt Ol</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="anasayfa">
+  <div class="container hero-inner">
+    <div>
+      <span class="pill"><span class="dot"></span> Windows &amp; Pardus desteği · Supabase yönetimi</span>
+      <h1>Sınıfınızı <em>tek panelden</em> izleyin ve yönetin</h1>
+      <p class="lead">OptimusLock, BT sınıfları için geliştirilmiş bilgisayar yönetim sistemidir:
+        öğrenci ekranlarını canlı izleyin, uzaktan kilitleyin, istenmeyen web sitesi ve
+        uygulamaları engelleyin, dosya dağıtın — hepsi tek bir öğretmen ekranından.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#indir">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+          Ücretsiz İndir
+        </a>
+        <a class="btn btn-ghost" href="#nasil">Nasıl çalışır?</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>3</b><span>platform: Windows, Pardus (.deb &amp; AppImage)</span></div>
+        <div class="stat"><b>~4 fps</b><span>canlı ekran izleme (JPEG akışı)</span></div>
+        <div class="stat"><b>7/24</b><span>otomatik başlatma, tepsi arka planı</span></div>
+      </div>
+    </div>
+
+    <div class="mock-wrap">
+      <div class="live-badge"><i></i> Canlı izleme</div>
+      <div class="mock" aria-hidden="true">
+        <div class="mock-title">
+          <span class="tl"><i style="background:#F87171"></i><i style="background:#FBBF24"></i><i style="background:#34D399"></i></span>
+          OptimusLock — Bilgisayar İzleme
+        </div>
+        <div class="mock-tools">
+          <span class="tool on">🖥 Monitör</span>
+          <span class="tool">☰ Liste</span>
+          <span class="tool">🔒 Kilitle</span>
+          <span class="tool">⚙ Ayarlar</span>
+          <span class="mock-search">🔍 Bilgisayar ara...</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-grid">
+            <div class="mcard sel"><div class="scr"><svg viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></div><div class="meta"><div class="nm"><i></i>BT-01</div><div class="sub">192.168.1.21 · öğretmen</div></div></div>
+            <div class="mcard"><div class="scr"><svg viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></div><div class="meta"><div class="nm"><i></i>BT-02</div><div class="sub">192.168.1.22 · öğrenci</div></div></div>
+            <div class="mcard"><div class="scr"><svg viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></div><div class="meta"><div class="nm"><i></i>BT-03</div><div class="sub">192.168.1.23 · öğrenci</div></div></div>
+            <div class="mcard"><div class="scr"><svg viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></div><div class="meta"><div class="nm"><i></i>BT-04</div><div class="sub">192.168.1.24 · öğrenci</div></div></div>
+            <div class="mcard off"><div class="scr"><svg viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></div><div class="meta"><div class="nm"><i></i>BT-05</div><div class="sub">çevrimdışı</div></div></div>
+            <div class="mcard"><div class="scr"><svg viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></div><div class="meta"><div class="nm"><i></i>BT-06</div><div class="sub">192.168.1.26 · öğrenci</div></div></div>
+          </div>
+        </div>
+        <div class="mock-status"><span>6 bilgisayar · 5 çevrimiçi</span><span>Son güncelleme: şimdi</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ÖZELLİKLER ================= -->
+<section class="features" id="ozellikler">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Özellikler</div>
+      <h2>Öğretmenin ihtiyacı olan her şey</h2>
+      <p>Kurulum sihirbazı, Veyon tarzı cihaz görünümü ve tam Türkçe arayüz ile sınıf yönetiminin tamamı.</p>
+    </div>
+    <div class="f-grid">
+      <div class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Bilgisayar izleme</h3>
+        <p>Veyon tarzı monitör (kart ızgarası) ve liste görünümü, anlık arama filtresi, çevrimiçi durum ve IP bilgisi.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Canlı ekran izleme</h3>
+        <p>Öğrenci ekranları uygulama içinde ~4 fps JPEG akışıyla canlı görüntülenir — VNC kurulumu gerekmez.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>Uzaktan ekran kilidi</h3>
+        <p>Tek tıkla tüm sınıfı kilitleyin; Win, Alt+F4, Ctrl+Alt+Del gibi kısayollar kilit sırasında engellenir.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+        <h3>Web sitesi engelleme</h3>
+        <p>İstenmeyen alan adları hosts dosyası üzerinden engellenir; engel listesi Supabase'den yönetilir.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
+        <h3>Uygulama &amp; görev yöneticisi engeli</h3>
+        <p>Belirlenen .exe dosyaları çalıştırılamaz; görev yöneticisi politikası ile öğrenci kurtulamaz.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg></div>
+        <h3>Dosya paylaşımı</h3>
+        <p>Ödev ve materyalleri Supabase Storage üzerinden sınıfa tek hamlede gönderin; öğrenciler otomatik indirir.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3.5 3.5 0 0 1 0 7M18 20a6 6 0 0 0-3-5.2"/></svg></div>
+        <h3>Rol bazlı arayüz</h3>
+        <p>Öğretmen: tam izleme paneli + masaüstü kısayolu. Öğrenci: yalnızca tepsi simgesi, penceresiz arka plan.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.58 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></div>
+        <h3>Ayarlar &amp; güvenlik</h3>
+        <p>Genel, Sunucu, Ekran İzleme, Hakkında ve <b>Kaldır</b> sekmeleri; bağlantı testi,
+           otomatik başlatma, yasal metinler ve kurulum anahtarı doğrulamalı kaldırma kilidi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NASIL ÇALIŞIR ================= -->
+<section id="nasil">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Nasıl Çalışır</div>
+      <h2>Üç adımda sınıf yönetimi</h2>
+      <p>Kurulumdan ilk canlı izlemeye kadar birkaç dakika.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Veritabanını kurun</h3>
+        <p><code>supabase/schema.sql</code> dosyasını Supabase projenizde çalıştırın. Cihazlar, komutlar,
+        engel listesi ve paylaşım tabloları hazır gelir.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Sihirbazla bağlanın</h3>
+        <p>İlk açılışta kurulum sihirbazı URL ve anon anahtarı ister; "Bağlantıyı Test Et" ile
+        doğrulayın. Rolünüzü (öğretmen/öğrenci) seçin.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Sınıfı yönetin</h3>
+        <p>Öğrenci bilgisayarları açılışta otomatik başlar ve tepside sessizce çalışır.
+        Öğretmen panelinden izleyin, kilitleyin, engelleyin, dosya gönderin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= İNDİR ================= -->
+<section class="download" id="indir">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" style="color:#60A5FA">İndir</div>
+      <h2>İşletim sisteminize uygun paketi seçin</h2>
+      <p>Tüm paketler ücretsizdir; kurulum sihirbazı ilk açılışta rehberlik eder.</p>
+    </div>
+    <div class="d-grid">
+      <div class="d-card" id="card-win">
+        <span class="d-badge">Önerilen</span>
+        <div class="d-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3ZM11.5 4.3 21 3v8.5h-9.5ZM3 12.5h7.5v7.1L3 18.5ZM11.5 12.5H21V21l-9.5-1.3Z"/></svg></div>
+        <h3>Windows</h3>
+        <div class="meta">OptimusLock Setup 1.0.0.exe · 15,4 MB</div>
+        <ul>
+          <li>NSIS kurulum sihirbazı (Türkçe)</li>
+          <li>Bileşen seçimi: Öğretmen · Öğrenci</li>
+          <li>Windows 10/11 (x64)</li>
+        </ul>
+        <!-- Dosyaları bu HTML ile aynı klasöre kopyalayın veya href'leri barandırma adresinizle değiştirin -->
+        <a class="btn btn-primary" href="OptimusLock Setup 1.0.0.exe" download>İndir (.exe)</a>
+        <div class="d-note">Güvenlik duvarında port 5901 için izin verin</div>
+      </div>
+
+      <div class="d-card" id="card-yonetim">
+        <span class="d-badge">Yeni</span>
+        <div class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg></div>
+        <h3>Yönetim (Ana Program)</h3>
+        <div class="meta">OptimusLock Yönetim Setup 1.0.0.exe · 11,2 MB<br>optimuslock-yonetim_1.0.0_amd64.deb · 30 MB</div>
+        <ul>
+          <li>Öğrenci listesi, veli kodu ve PIN üretimi</li>
+          <li>e-Okul sınıf listesinden tek seferde aktarım (kopyala-yapıştır)</li>
+          <li>Öğretmen nöbet listesi ve otomatik dağıtım</li>
+          <li>Dijital pano duyuruları ve ortak ayarlar</li>
+          <li>Windows 10/11 (x64) · Pardus 25 ve 23</li>
+        </ul>
+        <a class="btn btn-primary" href="OptimusLock Yönetim Setup 1.0.0.exe" download>İndir (Windows .exe)</a>
+        <a class="btn btn-ghost" href="optimuslock-yonetim_1.0.0_amd64.deb" download style="margin-top:8px">İndir (Pardus .deb)</a>
+        <div class="d-note">Aynı hesapla çalışır; kurum kodu ile bağlanır</div>
+      </div>
+
+      <div class="d-card" id="card-pano">
+        <span class="d-badge">Yeni</span>
+        <div class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg></div>
+        <h3>Dijital Pano</h3>
+        <div class="meta">OptimusLock Pano Setup 1.0.0.exe · 11,2 MB<br>optimuslock-pano_1.0.0_amd64.deb · 29 MB</div>
+        <ul>
+          <li>Tam ekran pano: büyük saat ve Türkçe uzun tarih</li>
+          <li>Ders programından içinde bulunulan ve sıradaki ders</li>
+          <li>Dönen duyuru kartları: acil, etkinlik, yemek, ders, genel</li>
+          <li>Günün yoklama özeti; 30 saniyede bir yenilenir</li>
+          <li>Ctrl+Q ile kapatılır; ilk açılışta kurum kodu sorulur</li>
+        </ul>
+        <a class="btn btn-primary" href="OptimusLock Pano Setup 1.0.0.exe" download>İndir (Windows .exe)</a>
+        <a class="btn btn-ghost" href="optimuslock-pano_1.0.0_amd64.deb" download style="margin-top:8px">İndir (Pardus .deb)</a>
+        <div class="d-note">Sınıf ve koridor ekranları için — Yönetim ile aynı hesabı kullanır</div>
+      </div>
+
+      <div class="d-card" id="card-appimage">
+        <span class="d-badge">Önerilen</span>
+        <div class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></svg></div>
+        <h3>Pardus / Linux — AppImage</h3>
+        <div class="meta">OptimusLock-1.0.0-x86_64.AppImage · 38,7 MB</div>
+        <ul>
+          <li>Qt dahil, tek dosya — kurulum yok</li>
+          <li>Pardus 23 ve 25 / Debian 12 ve üzeri (glibc 2.36+)</li>
+          <li><code style="color:#93C5FD">chmod +x</code> yeterli</li>
+          <li>X11 oturumu gerekir</li>
+        </ul>
+        <a class="btn btn-primary" href="OptimusLock-1.0.0-x86_64.AppImage" download>İndir (.AppImage)</a>
+        <div class="d-note">Taşınabilir sürüm — hiçbir şeye yazmaz</div>
+      </div>
+
+      <div class="d-card" id="card-pardus25">
+        <span class="d-badge">Önerilen</span>
+        <div class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.5"/></svg></div>
+        <h3>Pardus 25 — .deb</h3>
+        <div class="meta">optimuslock_1.0.0_amd64.deb · 29,1 MB</div>
+        <ul>
+          <li><b>Pardus 25</b> (Debian 13.5 / trixie tabanlı) ile uyumlu</li>
+          <li>Qt paketin içinde — ek kurulum gerekmez</li>
+          <li><code style="color:#93C5FD">sudo apt install</code> ile kurulum</li>
+          <li>Menü, simge ve AppStream kaydı otomatik</li>
+          <li>glibc 2.36+ — Pardus 25'teki 2.41 ile çalışır</li>
+        </ul>
+        <a class="btn btn-primary" href="optimuslock_1.0.0_amd64.deb" download>İndir (.deb)</a>
+        <div class="d-note">Pardus 25 · Debian 13 (trixie) tabanlı sürümler</div>
+      </div>
+
+      <div class="d-card" id="card-pardus23">
+        <div class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.5"/></svg></div>
+        <h3>Pardus 23 — .deb</h3>
+        <div class="meta">optimuslock_1.0.0_amd64.deb · 29,1 MB</div>
+        <ul>
+          <li><b>Pardus 23</b> (Debian 12 / bookworm tabanlı) — bu ortamda derlendi</li>
+          <li>Qt paketin içinde — ek kurulum gerekmez</li>
+          <li><code style="color:#93C5FD">sudo apt install</code> ile kurulum</li>
+          <li>glibc 2.36+ — Pardus 23 ile birebir uyumlu</li>
+          <li>Alternatif: <a href="OptimusLock-1.0.0-x86_64.AppImage" download style="color:#93C5FD">AppImage</a> (kurulumsuz)</li>
+        </ul>
+        <a class="btn btn-primary" href="optimuslock_1.0.0_amd64.deb" download>İndir (.deb)</a>
+        <div class="d-note">Pardus 23 · Debian 12 (bookworm) tabanlı sürümler</div>
+      </div>
+
+      <div class="d-card" id="card-android">
+        <span class="d-badge">Yeni</span>
+        <div class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
+        <h3>Android — Mobil Uygulama</h3>
+        <div class="meta">OptimusLock-Mobil-1.0.0.apk · 68,8 MB</div>
+        <ul>
+          <li>E-posta/şifre ile güvenli giriş</li>
+          <li>QR ile bilgisayar ekleme</li>
+          <li>Cihaz kilitleme / kilidi açma</li>
+          <li>Yoklama, etkinlik ve ders programı</li>
+          <li>Veli bildirimleri (ayrı Veli uygulaması)</li>
+          <li>Klavye: ok tuşları, Enter, Delete</li>
+          <li>Android 7.0+ (arm64 / armv7 / x86)</li>
+        </ul>
+        <a class="btn btn-primary" href="OptimusLock-Mobil-1.0.0.apk" download>İndir (.apk)</a>
+        <div class="d-note">iOS sürümü için Xcode ile derleme: mobile/IOS_BILGI.md</div>
+      </div>
+
+      <div class="d-card" id="card-veli">
+        <span class="d-badge">Yeni</span>
+        <div class="d-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3>Android — Veli Uygulaması</h3>
+        <div class="meta">OptimusLock-Veli-1.0.0.apk · 49,6 MB</div>
+        <ul>
+          <li>Veli kodu (isteğe bağlı PIN) ile giriş</li>
+          <li>Devamsızlık ve etkinlik bildirimleri</li>
+          <li>Son 30 günün yoklama özeti</li>
+          <li>Çocuğun haftalık ders programı</li>
+          <li>Kurulum gerektirmez, tek dosya</li>
+          <li>Android 7.0+ (arm64 / armv7 / x86)</li>
+        </ul>
+        <a class="btn btn-primary" href="OptimusLock-Veli-1.0.0.apk" download>İndir (.apk)</a>
+        <div class="d-note">Veli kodunu öğretmenin mobil uygulamasından alın</div>
+      </div>
+    </div>
+    <div class="hashline">
+      SHA256 (Setup) 87A6F93715A6077DA9B5D4C47751F78E34686A9249D405C60000CE71B6750CE0<br>
+      SHA256 (.deb) CEF54320D2F90191AEFF6801FD66DFCE52C3F044A2B7E870FE82A1DEC8C3C5B9<br>
+      SHA256 (AppImage) 56CE9EE8EC2A9F421E6BD793EEE538698917C7416B33B8D5B7E6F9FE9B5045C4<br>
+      SHA256 (Mobil APK) B2DE132776A885310F8C1C834C018347929881EAB53F00B3FD334AFE528FE3B4<br>
+      SHA256 (Veli APK) A84B2C89C5EE31435D00F0EF8AEFF4AD7DD19C1FBF91E1FBC779604362C20E86<br>
+      SHA256 (Yönetim Setup) 1BBF7A079BA391E5E0E4D997290CC3E864DE42E31F1F0926E236E64A619DFA27<br>
+      SHA256 (Yönetim .deb) 4CC873216078A0FF124B6F19D8A87017A99F2DE0309890F34452EEC3C609FF02<br>
+      SHA256 (Pano Setup) 3565F14E3C425C689637EE745CAE1D9916C6E9B1D6F5703B045B8AC01053A481<br>
+      SHA256 (Pano .deb) B779E9973F2E17F8200FA494E8BDCD5EE3589125BCE3095F6D77BF1CD5201752
+    </div>
+  </div>
+</section>
+
+<!-- ================= KURULUM (4 ADIM) ================= -->
+<section id="kurulum">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Kurulum</div>
+      <h2>Sınıfı kurun: 4 adımda hazırsınız</h2>
+      <p>Uygulamayı kurun, kaydolun ve öğrenci bilgisayarlarına tek bir kurulum
+         dosyası dağıtın.</p>
+    </div>
+    <div class="steps steps-4">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Kayıt Olun</h3>
+        <p>Aşağıdaki <a href="#kayit" style="color:var(--blue);font-weight:600">Kayıt Ol</a>
+           bölümüne geçin; kurum kodunuzu, okulunuzun adını, e-posta ve şifrenizi girin.
+           Kurum kodu sınıfınızdaki tüm bilgisayarların ortak anahtarıdır.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Öğretmen Kurulumu</h3>
+        <p><a href="#indir" style="color:var(--blue);font-weight:600">İndir</a> bölümünden
+           paketinizi indirip kurun. İlk açılışta sihirbaz size <b>Öğretmen</b> modunu
+           seçtirir ve kurum kodunuzu ister.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Kurulum Dosyasını Alın</h3>
+        <p>Giriş yaptıktan sonra panelinizdeki <b>optimuslock-kurulum.json</b> dosyasını
+           indirin. Bu dosya Supabase adresinizi, anahtarınızı ve kurum kodunuzu taşır —
+           tek dosya, tüm sınıf.</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <h3>Öğrencilere Dağıtın</h3>
+        <p>Dosyayı USB veya ortak klasörle öğrenci bilgisayarlarına ulaştırın. Öğrenci
+           kurulum sihirbazında bu dosyayı <b>sürükleyip bırakın</b> — tüm alanlar otomatik
+           dolar, tek tek giriş gerekmez.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KAYIT OL / GİRİŞ ================= -->
+<section class="register" id="kayit">
+  <div class="container">
+    <div class="reg-grid">
+      <div class="reg-info">
+        <div class="kicker">Kayıt Ol</div>
+        <h2>Tüm hizmetler için tek kayıt</h2>
+        <p>OptimusLock'u sınıfınızda kullanmaya başlamak için hesap oluşturun.
+           Hesabınız öğretmen paneline ve kurulum dosyasına erişim sağlar.</p>
+        <ul class="g-list">
+          <li>
+            <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+            <span><b>Öğretmen paneli</b><span>Cihaz panosu, canlı ekran izleme, uzaktan kilitleme ve engelleme listeleri.</span></span>
+          </li>
+          <li>
+            <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+            <span><b>Öğrenci kurulum dosyası</b><span>Tek JSON dosyası ile tüm öğrenci bilgisayarlarını otomatik yapılandırın.</span></span>
+          </li>
+          <li>
+            <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+            <span><b>Kurulum kılavuzu</b><span>Kayıttan öğrenci bilgisayarlarına dağıtıma kadar tüm adımlar.</span></span>
+          </li>
+          <li>
+            <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+            <span><b>Kurumunuza özel alan</b><span>Kurum kodunuz yalnızca kendi cihazlarınızı ve listelerinizi görür.</span></span>
+          </li>
+        </ul>
+        <div class="reg-note">
+          <b>Kurum kodunuzu kaybederseniz?</b>
+          Kodu güvenli bir yere not alın; öğrenci bilgisayarlarındaki kurulum dosyasında
+          da saklanır. Kodunuzu değiştirmek için yeni bir kayıt oluşturmanız yeterlidir.
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" id="tabRegister" class="on">Kayıt Ol</button>
+          <button type="button" id="tabLogin">Giriş Yap</button>
+        </div>
+        <div class="auth-body">
+
+          <!-- Kayıt formu -->
+          <div id="paneRegister">
+            <h3>Hesap oluşturun</h3>
+            <p class="sub">Tüm OptimusLock hizmetleri bu hesapla çalışır.</p>
+            <div class="fld">
+              <label for="rKod">Kurum Kodu</label>
+              <input type="text" id="rKod" placeholder="örn. ATATURK-LISESI" maxlength="32" autocomplete="off">
+            </div>
+            <div class="fld">
+              <label for="rAd">Kurum Adı</label>
+              <input type="text" id="rAd" placeholder="örn. Atatürk Anadolu Lisesi" maxlength="120" autocomplete="organization">
+            </div>
+            <div class="fld">
+              <label for="rMail">E-posta</label>
+              <input type="email" id="rMail" placeholder="ogretmen@okul.gov.tr" autocomplete="email">
+            </div>
+            <div class="fld">
+              <label for="rPass">Şifre</label>
+              <input type="password" id="rPass" placeholder="En az 6 karakter" autocomplete="new-password">
+            </div>
+            <div class="auth-msg" id="rMsg"></div>
+            <button type="button" class="btn btn-primary" id="rBtn">Kayıt Ol</button>
+            <p class="auth-hint">Kayıt ile <a href="#yasal">KVKK Aydınlatma Metni</a>,
+              <a href="#yasal">Gizlilik Politikası</a> ve
+              <a href="#yasal">Kullanım Koşulları</a>'nı kabul etmiş olursunuz.</p>
+            <p class="auth-alt">Zaten hesabınız var mı? <a id="toLogin">Giriş yapın</a></p>
+          </div>
+
+          <!-- Giriş formu -->
+          <div id="paneLogin" class="hidden">
+            <h3>Giriş yapın</h3>
+            <p class="sub">Kayıt sonrası kurulum dosyanızı indirmek için giriş yapın.</p>
+            <div class="fld">
+              <label for="lMail">E-posta</label>
+              <input type="email" id="lMail" placeholder="ogretmen@okul.gov.tr" autocomplete="email">
+            </div>
+            <div class="fld">
+              <label for="lPass">Şifre</label>
+              <input type="password" id="lPass" placeholder="Şifreniz" autocomplete="current-password">
+            </div>
+            <div class="auth-msg" id="lMsg"></div>
+            <button type="button" class="btn btn-primary" id="lBtn">Giriş Yap</button>
+            <p class="forgot-line"><a id="forgotLink">Şifremi unuttum</a></p>
+            <p class="auth-hint">Şifre sıfırlama bağlantısı e-posta adresinize gönderilir.</p>
+            <p class="auth-alt">Hesabınız yok mu? <a id="toRegister">Kayıt olun</a></p>
+          </div>
+
+          <!-- Şifre sıfırlama isteği -->
+          <div id="paneForgot" class="hidden">
+            <h3>Şifrenizi mi unuttunuz?</h3>
+            <p class="sub">Kayıtlı e-posta adresinizi girin; size sıfırlama bağlantısı gönderelim.</p>
+            <div class="fld">
+              <label for="fMail">E-posta</label>
+              <input type="email" id="fMail" placeholder="ogretmen@okul.gov.tr" autocomplete="email">
+            </div>
+            <div class="auth-msg" id="fMsg"></div>
+            <button type="button" class="btn btn-primary" id="fBtn">Sıfırlama Bağlantısı Gönder</button>
+            <p class="auth-hint">Bağlantıya tıkladığınızda yeni şifre belirlemeniz istenir.</p>
+            <p class="auth-alt">Hesabınız var mı? <a id="toLogin2">Giriş yapın</a></p>
+          </div>
+
+          <!-- Yeni şifre belirleme (bağlantıdan dönüş) -->
+          <div id="paneReset" class="hidden">
+            <h3>Yeni şifre belirleyin</h3>
+            <p class="sub">Sıfırlama bağlantısı geçerli. Hesabınız için yeni bir şifre seçin.</p>
+            <div class="fld">
+              <label for="rsPass">Yeni şifre</label>
+              <input type="password" id="rsPass" placeholder="En az 6 karakter" autocomplete="new-password">
+            </div>
+            <div class="fld">
+              <label for="rsPass2">Yeni şifre (tekrar)</label>
+              <input type="password" id="rsPass2" placeholder="Şifrenizi tekrar girin" autocomplete="new-password">
+            </div>
+            <div class="auth-msg" id="rsMsg"></div>
+            <button type="button" class="btn btn-primary" id="rsBtn">Şifreyi Güncelle</button>
+            <p class="auth-hint">Güncelleme sonrası giriş yaparak devam edin.</p>
+          </div>
+
+          <!-- Giriş sonrası panel -->
+          <div id="paneDash" class="hidden">
+            <h3 id="dHos">Hoş geldiniz</h3>
+            <p class="sub"><span id="dMail"></span> · Kurum: <b id="dKurum"></b>
+              (<span id="dKod"></span>)</p>
+            <div class="dash-file">
+              <div class="df-ico">📄</div>
+              <div>
+                <b>optimuslock-kurulum.json</b>
+                <span>Öğrenci bilgisayarları için kurulum dosyası</span>
+              </div>
+            </div>
+            <ul class="dash-steps">
+              <li>Dosyayı indirin ve USB / ortak klasörle sınıfa dağıtın.</li>
+              <li>Öğrenci bilgisayarında kurulum sihirbazında dosyayı sürükleyip bırakın.</li>
+              <li>Alanlar otomatik dolar — öğretmen ayrıca manuel giriş yapabilir.</li>
+            </ul>
+            <div class="auth-msg" id="dMsg"></div>
+            <div class="dash-actions">
+              <button type="button" class="btn btn-primary" id="dlBtn">Kurulum Dosyasını İndir</button>
+              <button type="button" class="btn btn-outline" id="outBtn">Çıkış</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KONTROL PANELİ (giriş sonrası) ================= -->
+<section id="kontrol">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Kontrol Paneli</div>
+      <h2>Sınıfınızı buradan yönetin</h2>
+      <p>Kurumunuza kayıtlı cihazları görün; ekran kilidini tek tıkla açın veya kapatın.
+         Değişiklik saniyeler içinde öğrenci bilgisayarında uygulanır.</p>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-info" id="ctrlInfo">Kurum: <b>—</b></div>
+      <div class="ctrl-tools">
+        <span class="dev-msg" id="ctrlMsg"></span>
+        <button type="button" class="btn btn-outline" id="ctrlRefresh">↻ Yenile</button>
+      </div>
+    </div>
+    <div class="dev-grid" id="ctrlList"></div>
+    <div class="ctrl-empty hidden" id="ctrlEmpty">
+      <b>Kurumunuza kayıtlı cihaz bulunamadı.</b><br>
+      Öğrenci bilgisayarlarında kurulum tamamlanıp uygulama ilk kez başlatıldığında
+      cihazlar burada listelenir. Sayfayı yenileyin veya birkaç saniye bekleyin.
+    </div>
+
+    <!-- Yeni cihaz ekleme: OptimusLock Mobil QR kodunu tarar -->
+    <div class="enroll-card" id="enrollCard">
+      <div class="qr-card" id="enrollQrCard"></div>
+      <div class="enroll-txt">
+        <h3>Yeni cihaz ekle</h3>
+        <p><b>OptimusLock Mobil</b> ile QR kodu tarayın; telefon kurumunuza kaydolur ve
+           aynı panelden cihazları yönetir. Kod otomatik yenilenir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GÜVENLİK ================= -->
+<section id="guvenlik">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Güvenlik &amp; Gizlilik</div>
+      <h2>Veriniz sizin kontrolünüzde</h2>
+      <p>OptimusLock merkezi bir sunucu işletmez; kendi Supabase projenizi kullanırsınız.</p>
+    </div>
+    <div class="sec-2col">
+      <ul class="g-list">
+        <li>
+          <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+          <span><b>Kendi Supabase projeniz</b><span>Tablo, kayıt ve dosyalar sizin projenizde kalır; üçüncü taraf sunucu yoktur.</span></span>
+        </li>
+        <li>
+          <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+          <span><b>RLS erişim kontrolü</b><span>Row Level Security politikaları ile veritabanı erişimi sınırlandırılır (yönetici onayı gerekir).</span></span>
+        </li>
+        <li>
+          <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+          <span><b>Yalnızca yerel engelleme</b><span>Web/uygulama engelleme cihazın kendisinde yapılır; trafik dışarı gönderilmez.</span></span>
+        </li>
+        <li>
+          <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+          <span><b>KVKK uyumlu metinler</b><span>Gizlilik, KVKK aydınlatma ve kullanım koşulları metinleri uygulamada hazırdır.</span></span>
+        </li>
+        <li>
+          <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg></span>
+          <span><b>Açık şema</b><span><code>supabase/schema.sql</code> ile ne saklandığını tam olarak inceleyebilirsiniz.</span></span>
+        </li>
+      </ul>
+      <div class="code" aria-hidden="true">
+        <div class="cap"><i style="background:#F87171"></i><i style="background:#FBBF24"></i><i style="background:#34D399"></i></div>
+<pre><span class="cm">-- Çevrimiçi cihazları getir (35 sn içinde)</span>
+<span class="kw">select</span> name, role, ip, last_seen
+<span class="kw">from</span> devices
+<span class="kw">where</span> last_seen &gt; <span class="kw">now</span>() - <span class="kw">interval</span> <span class="str">'35 seconds'</span>
+<span class="kw">order by</span> name;
+
+<span class="cm">-- Öğretmenden öğrenciye komut</span>
+<span class="kw">insert into</span> commands (device_id, type)
+<span class="kw">values</span> (<span class="str">'cihaz-id'</span>, <span class="str">'lock'</span>);</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SSS ================= -->
+<section class="faq" id="sss">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">SSS</div>
+      <h2>Sıkça sorulan sorular</h2>
+    </div>
+    <div class="acc">
+      <details open>
+        <summary>Öğrenci bilgisayarında pencere açılır mı?</summary>
+        <div class="ans">Hayır. Öğrenci rolünde uygulama penceresiz çalışır; yalnızca tepsi simgesi bulunur.
+        Durum penceresi ve Ayarlar, tepsi menüsünden erişilebilir. Uygulama açılışta otomatik başlar.</div>
+      </details>
+      <details>
+        <summary>İnternet zorunlu mu?</summary>
+        <div class="ans">Evet. Tüm komutlar ve cihaz kayıtları Supabase üzerinden yürütüldüğü için sınıf
+        bilgisayarlarının internet erişimi olmalıdır. Yerel ağda kendi Supabase projenizi de
+        barındırabilirsiniz.</div>
+      </details>
+      <details>
+        <summary>Canlı ekran izleme nasıl çalışır?</summary>
+        <div class="ans">Öğrenci uygulaması ~4 fps hızında JPEG kareleri port 5901 üzerinden yayınlar;
+        öğretmen uygulaması bu akışı doğrudan görüntüler. VNC/uzak masaüstü kurulumu gerekmez.
+        Windows'ta bu port için giriş yönlü kural açılması gerekir (kurulumda tarif edilir).</div>
+      </details>
+      <details>
+        <summary>Hangi işletim sistemleri destekleniyor?</summary>
+        <div class="ans">Windows 10/11 (x64) için NSIS kurulum paketi; <b>Pardus 25</b> (Debian 13 tabanlı)
+        ve <b>Pardus 23</b> (Debian 12 tabanlı) için ayrı .deb kartları, tüm Debian türevleri için
+        AppImage vardır. Ekran yakalama ve klavye kilidi X11 oturumunda çalışır.</div>
+      </details>
+      <details>
+        <summary>Engel listesini nasıl güncellerim?</summary>
+        <div class="ans">Öğretmen panelindeki Engel Listesi penceresinden alan adı ve .exe listesini
+        düzenleyin; değişiklik Supabase'e yazılır ve öğrenciler "reload" komutuyla veya bir sonraki
+        kontrol döngüsünde uygular.</div>
+      </details>
+      <details>
+        <summary>KVKK uyumu için ne yapmalıyım?</summary>
+        <div class="ans">Uygulama KVKK aydınlatma metni, gizlilik ve kullanım koşulları metinlerini içinde
+        barındırır. Okulunuzun onayından geçirip gerekli açıklamaları kurum politikanıza göre
+        güncellemeniz önerilir.</div>
+      </details>
+      <details>
+        <summary>Şifremi unuttum, ne yapmalıyım?</summary>
+        <div class="ans"><a href="#kayit">Giriş Yap</a> sekmesindeki <b>"Şifremi unuttum"</b> bağlantısına
+        tıklayın ve e-posta adresinizi girin. Size bir sıfırlama bağlantısı gönderilir; bağlantıya
+        tıkladığınızda yeni şifrenizi belirlersiniz. Bağlantı e-postanıza düşmüyorsa spam klasörüne bakın.</div>
+      </details>
+      <details>
+        <summary>Kontrol Paneli nedir?</summary>
+        <div class="ans">Giriş yaptıktan sonra üst menüde beliren <b>Kontrol Paneli</b> bölümü,
+        kurumunuza kayıtlı tüm bilgisayarları çevrimiçi/çevrimdışı ve kilit durumuyla listeler.
+        Her cihaz için <b>🔒 Kilitle</b> ve <b>🔓 Kilidi Aç</b> düğmeleriyle ekran kilidini
+        uzaktan yönetirsiniz; komut saniyeler içinde öğrenci bilgisayarında uygulanır.
+        Aynı bölümden yeni cihaz eklemek için <b>QR kodunu</b> da görebilirsiniz.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WİKİ ================= -->
+<section class="faq" id="wiki">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Wiki</div>
+      <h2>Kullanım rehberi</h2>
+      <p>Yönetim programı, e-Okul aktarımı, nöbet sistemi, dijital pano ve APT deposu hakkında kısa notlar.</p>
+    </div>
+    <div class="acc">
+      <details open>
+        <summary>e-Okul'dan öğrenci aktarımı nasıl yapılır?</summary>
+        <div class="ans">
+          <b>Yönetim → Öğrenciler → "e-Okul'dan Aktar…"</b> düğmesine basın.
+          e-Okul'da sınıf listenizi açıp tabloyu seçerek <b>Ctrl+C</b> ile kopyalayın,
+          açılan pencereye <b>Ctrl+V</b> ile yapıştırın. Program sekmeli (TSV), noktalı virgüllü
+          veya virgüllü listeleri otomatik tanır; başlık satırı varsa sütunları başlıktan
+          eşleştirir (Sıra No, TC Kimlik No, Adı, Soyadı, Şube). Önizlemede ad, sınıf ve numarayı
+          kontrol ettikten sonra <b>"Aktar"</b> düğmesine basın. Aynı sınıf ve öğrenci numarasına
+          sahip kayıtlar atlanır; istenirse her yeni öğrenci için 8 haneli <b>veli kodu</b>
+          otomatik üretilir. TC kimlik numarası ve öğrenci numarası öğrenci kaydına yazılır.
+        </div>
+      </details>
+
+      <details>
+        <summary>Veli kodu ve PIN nasıl üretilir?</summary>
+        <div class="ans">
+          <b>Yönetim → Öğrenciler</b> listesinden bir öğrenci seçip <b>"Veli Kodu Üret"</b>
+          düğmesine basın; kod anında yenilenir ve ekranda gösterilir. Öğrenciyi düzenleyerek
+          veli adı, telefonu, kodu ve isteğe bağlı <b>4-6 haneli PIN</b> belirleyebilirsiniz.
+          PIN, SHA-256 özeti olarak saklanır; veli uygulaması bu özetle karşılaştırır.
+          PIN'i kaldırmak için düzenleme penceresindeki <b>"PIN'i kaldır"</b> kutusunu işaretleyin.
+        </div>
+      </details>
+
+      <details>
+        <summary>Nöbet listesi ve otomatik dağıtım nasıl çalışır?</summary>
+        <div class="ans">
+          <b>Yönetim → Nöbet</b> sekmesinde öğretmenleri ekleyin (ad soyad, branş, nöbete girer).
+          Sağdaki listede sıra numaraları gösterilir; <b>↑ / ↓</b> düğmeleriyle öğretmenlerin
+          nöbet sırasını değiştirebilirsiniz. Bir tarih seçip <b>"Otomatik Dağıt"</b> düğmesine
+          bastığınızda, o gün zaten görevli olmayan aktif öğretmenler sırayla (döngüsel olarak)
+          görevlendirilir. Günlük görev sayısı <code>nobet.gunluk</code> (varsayılan 2), görev yeri
+          <code>nobet.yer</code> (varsayılan "Giriş") ayarlarıyla belirlenir; <code>nobet.son_index</code>
+          bir sonraki dağıtımın kaldığı yeri tutar. Tekil görev silebilir veya bir tarihin
+          bütün görevlerini <b>"Tarihi Temizle"</b> ile kaldırabilirsiniz.
+        </div>
+      </details>
+
+      <details>
+        <summary>Dijital pano nasıl kurulur, duyurular nasıl eklenir?</summary>
+        <div class="ans">
+          Pano programını (Windows kurulumu veya Pardus .deb) ekranın bağlı olduğu bilgisayara
+          kurun. İlk açılışta <b>kurum kodunu</b> girin; pano çerçevesiz ve tam ekran açılır.
+          Üstte büyük saat ve Türkçe uzun tarih, ortada ders programından içinde bulunulan ders
+          (yeşil) ve sıradaki ders, altta günün yoklama özeti görünür. Duyurular
+          <b>Yönetim → Pano Duyuruları</b> bölümünden yazılır; her duyurunun başlığı, metni,
+          tipi (genel, etkinlik, yemek, acil, ders), sırası ve isteğe bağlı tarih aralığı olur.
+          Pano duyuruları 10 saniyede bir döndürür, verileri 30 saniyede bir yeniler ve yalnızca
+          <b>Ctrl+Q</b> ile kapatılır.
+        </div>
+      </details>
+
+      <details>
+        <summary>Ortak ayarlar nerede tutulur?</summary>
+        <div class="ans">
+          Bütün programların ortak ayarları Supabase'deki <code>ayarlar</code> tablosunda
+          <code>kurum_kodu + anahtar</code> çiftiyle saklanır. <b>Yönetim → Ayarlar</b>
+          sekmesinden anahtar-değer satırlarını düzenleyebilir, <b>"Önerilenleri Ekle"</b> ile
+          <code>pano.okul_adi</code>, <code>nobet.yer</code> ve <code>nobet.gunluk</code>
+          satırlarını ekleyebilirsiniz. Aynı sekmede Supabase adresi, API anahtarı ve kurum kodu
+          bağlantı ayarları da bulunur (kurum kodu değişikliği anında geçerlidir).
+        </div>
+      </details>
+
+      <details>
+        <summary>Pardus'ta APT deposu ile kurulum</summary>
+        <div class="ans">
+          Üç paket de tek komutla kurulabilir:
+          <br><br>
+          <code style="color:#93C5FD;word-break:break-all">echo 'deb [trusted=yes] https://optimuslock.netlify.app/apt pardus main' | sudo tee /etc/apt/sources.list.d/optimuslock.list</code><br>
+          <code style="color:#93C5FD">sudo apt update</code><br>
+          <code style="color:#93C5FD">sudo apt install optimuslock optimuslock-yonetim optimuslock-pano</code>
+          <br><br>
+          Depo standart <code>dists/pardus</code> düzeniyle yayınlanır; <code>optimuslock</code>
+          sınıf yönetimi, <code>optimuslock-yonetim</code> ana yönetim programı,
+          <code>optimuslock-pano</code> dijital panodur. Qt kütüphaneleri her paketin içindedir;
+          hedef sistemde Qt6 kurulu olması gerekmez.
+        </div>
+      </details>
+
+      <details>
+        <summary>Windows kurulum dosyaları</summary>
+        <div class="ans">
+          Üç ayrı kurulum dosyası vardır: <b>OptimusLock Setup</b> (öğretmen/öğrenci),
+          <b>OptimusLock Yönetim Setup</b> (ana program) ve <b>OptimusLock Pano Setup</b>
+          (dijital pano). Kurulumlar kullanıcı başına <code>%LOCALAPPDATA%\Programs</code>
+          altına yapılır; yönetici izni (UAC) istemez. Masaüstü ve Başlat Menüsü kısayolları
+          oluşturulur, kaldırma <i>Ayarlar → Uygulamalar</i> veya kurulum klasöründeki
+          <code>Uninstall.exe</code> ile yapılır. Sessiz kurulum için <code>/S</code>,
+          farklı klasör için <code>/D=C:\yol</code> parametresi kullanılabilir.
+        </div>
+      </details>
+
+      <details>
+        <summary>Veritabanı şemasını güncelleme</summary>
+        <div class="ans">
+          Supabase SQL Düzenleyicisi'nde önce <code>supabase/schema.sql</code>, ardından yeni
+          modüller için <code>supabase/schema-ek.sql</code> çalıştırılır. Her iki betik de
+          idempotenttir (tekrar çalıştırılabilir). <code>schema-ek.sql</code>; öğrenci
+          tablosuna <code>tc_no</code> ve <code>ogrenci_no</code> sütunlarını, ayrıca
+          <code>nobet_ogretmen</code>, <code>nobet_gorev</code>, <code>pano_duyuru</code> ve
+          <code>ayarlar</code> tablolarını ve RLS politikalarını ekler.
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= YASAL ================= -->
+<section class="legal" id="yasal">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Yasal</div>
+      <h2>Yasal metinler</h2>
+    </div>
+    <div class="legal-grid">
+      <details>
+        <summary>KVKK Aydınlatma Metni</summary>
+        <p>6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında; cihaz adı, IP adresi, son görülme
+        zamanı ve ekran görüntüleri gibi verilerin sınıf yönetimi amacıyla işlendiğine, veri sorumlusunun
+        kurum olduğunu ve detaylı metnin uygulama içindeki Hakkında sekmesinde yer aldığına dair özet
+        bilgidir. Tam metinler yayımlanmadan önce kurum hukuk birimi onayından geçirilmelidir.</p>
+      </details>
+      <details>
+        <summary>Gizlilik Politikası</summary>
+        <p>OptimusLock üçüncü taraf bir hizmet sunmaz; veriler kullanıcının kendi Supabase projesinde
+        saklanır. Uygulama analitik/izleme kitaplığı içermez, veri dışarı aktarmaz. Yerel loglar yalnızca
+        tanılama amacıyla cihaz üzerinde tutulur.</p>
+      </details>
+      <details>
+        <summary>Kullanım Koşulları</summary>
+        <p>Yazılım kurum içi eğitim ortamları için geliştirilmiştir. Bilgisayar izleme ve engelleme
+        özelliklerinin yalnızca yetkili yöneticiler tarafından, ilgili mevzuat ve kurum politikaları
+        çerçevesinde kullanılması beklenir. Sorumluluk sınırlandırması ve lisans koşulları için
+        projenin README dosyasına bakınız.</p>
+      </details>
+    </div>
+    <p class="legal-note">Yasal metinlerin tamamı uygulamanın <b>Ayarlar → Hakkında</b> bölümünde ve kaynak
+    kod depolamasında (README) bulunur.</p>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="f-top">
+      <div>
+        <a class="brand" href="#anasayfa">
+          <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2563EB"/><circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="9"/></svg>
+          OptimusLock
+        </a>
+        <p>BT sınıfları için çapraz platformlu bilgisayar izleme ve yönetim sistemi.
+        Windows ve Pardus üzerinde çalışır.</p>
+      </div>
+      <div>
+        <h4>Ürün</h4>
+        <ul>
+          <li><a href="#ozellikler">Özellikler</a></li>
+          <li><a href="#nasil">Nasıl Çalışır</a></li>
+          <li><a href="#kurulum">Kurulum</a></li>
+          <li><a href="#indir">İndir</a></li>
+          <li><a href="#wiki">Wiki</a></li>
+          <li><a href="#kayit">Kayıt Ol</a></li>
+          <li><a href="#sss">SSS</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Platformlar</h4>
+        <ul>
+          <li><a href="#indir">Windows 10/11</a></li>
+          <li><a href="#indir">Pardus (AppImage)</a></li>
+          <li><a href="#indir">Pardus 25 (.deb)</a></li>
+          <li><a href="#indir">Pardus 23 (.deb)</a></li>
+          <li><a href="#guvenlik">Güvenlik</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Yasal</h4>
+        <ul>
+          <li><a href="#yasal">KVKK Aydınlatma Metni</a></li>
+          <li><a href="#yasal">Gizlilik Politikası</a></li>
+          <li><a href="#yasal">Kullanım Koşulları</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="f-bot">
+      <span>© <span id="yil">2026</span> OptimusLock — Kurum içi kullanım için geliştirilmiştir.</span>
+      <span>Qt 6 · Supabase · Windows &amp; Pardus</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= YAPAY ZEKA YARDIMCISI ================= -->
+<button class="ol-fab" id="olFab" aria-label="Yapay zeka yardımcısını aç" aria-expanded="false">
+  <svg class="ol-fab-bubble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><circle cx="9" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="13.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="11" r="1" fill="currentColor" stroke="none"/></svg>
+  <svg class="ol-fab-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+</button>
+
+<div class="ol-panel" id="olPanel" role="dialog" aria-label="OptimusLock Yapay Zeka Yardımcısı">
+  <div class="ol-head">
+    <div class="ol-ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg></div>
+    <div>
+      <b>OptimusLock Asistan</b>
+      <span><span class="ol-dot"></span> Yapay zekâ destekli · anında yanıt</span>
+    </div>
+    <button class="ol-clear" id="olClear" title="Sohbeti sıfırla">Sıfırla</button>
+  </div>
+  <div class="ol-msgs" id="olMsgs"></div>
+  <div class="ol-foot">
+    <input type="text" id="olInput" placeholder="Sorunuzu yazın… (ör. nasıl kurulur?)" autocomplete="off" maxlength="300">
+    <button id="olSend" aria-label="Gönder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg></button>
+  </div>
+  <div class="ol-note">Kurulum, özellikler, KVKK ve sistem gereksinimleri hakkında sorabilirsiniz.</div>
+</div>
+
+<script>
+// Mobil menü
+const ham = document.getElementById('hamburger');
+const links = document.getElementById('navLinks');
+ham.addEventListener('click', () => {
+  const open = links.classList.toggle('show');
+  ham.classList.toggle('open', open);
+  ham.setAttribute('aria-expanded', open);
+});
+links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  links.classList.remove('show');
+  ham.classList.remove('open');
+  ham.setAttribute('aria-expanded', 'false');
+}));
+
+// Kullanıcının platformuna göre indirme kartını vurgula
+const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+const ua = navigator.userAgent;
+let target = '';
+if (/win/i.test(plat) || /Windows/i.test(ua)) target = 'card-win';
+else if (/deb|debian|pardus|linux/i.test(plat) || /Linux|X11/i.test(ua)) {
+  // AppImage her Linux için önerilir; .deb ayrıca vurgulanmaz
+  target = 'card-appimage';
+}
+if (target) document.getElementById(target).classList.add('best');
+
+// Yıl
+document.getElementById('yil').textContent = new Date().getFullYear();
+
+/* ================= YAPAY ZEKA YARDIMCISI (kural tabanlı) ================= */
+(function () {
+  const fab = document.getElementById('olFab');
+  const panel = document.getElementById('olPanel');
+  const msgs = document.getElementById('olMsgs');
+  const input = document.getElementById('olInput');
+  const sendBtn = document.getElementById('olSend');
+  const clearBtn = document.getElementById('olClear');
+
+  // Türkçe normalizasyon: küçük harf + aksan/özel karakter dönüşümü
+  const norm = s => (s || '').toLocaleLowerCase('tr-TR')
+    .replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's').replace(/[ğĞ]/g, 'g')
+    .replace(/[üÜ]/g, 'u').replace(/[öÖ]/g, 'o').replace(/[çÇ]/g, 'c')
+    .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+  // Bilgi tabanı: k = anahtar kelime->ağırlık, a = cevap, c = öneri çipleri, g = sayfa bağlantısı
+  const KB = [
+    { id: 'selam',
+      k: { selam: 3, merhaba: 3, gunaydin: 3, hey: 2, nasilsin: 3 },
+      a: '<b>Merhaba! 👋</b> Ben OptimusLock Asistanı. Kurulum, özellikler, güvenlik ve sistem gereksinimleri hakkında sorularınıza yanıt verebilirim.',
+      c: ['Nasıl kurulur?', 'Özellikler neler?', 'Sistem gereksinimleri', 'KVKK ve güvenlik'] },
+
+    { id: 'tesekkur',
+      k: { tesekkur: 3, sagol: 3, eyvallah: 3, harika: 2 },
+      a: 'Rica ederim! Başka bir sorunuz olursa buradayım. 🙂',
+      c: ['Nasıl çalışır?', 'İndir'] },
+
+    { id: 'kurulum-win',
+      k: { windows: 1.5, kur: 2.5, kurulum: 3, setup: 2.5, exe: 2, nasil: 1.5, indir: 2, yukle: 2.5 },
+      a: '<b>Windows kurulumu:</b><br>1. <a href="#indir">İndir</a> bölümünden <i>OptimusLock Setup</i> dosyasını indirin.<br>2. Setup\'u çalıştırın — sihirbaz size kurulum klasörü ve mod seçimi (öğretmen/öğrenci) sorar.<br>3. <b>Öğretmen:</b> masaüstü kısayolu oluşturulur. <b>Öğrenci:</b> uygulama açılışta otomatik başlar, sadece tepside görünür.<br>4. İlk açılışta <b>Kurulum Sihirbazı</b> Supabase adresinizi ve anahtarınızı ister.',
+      g: { t: 'Setup indir', h: '#indir' },
+      c: ['Öğrenci modu nedir?', 'İlk kurulum sihirbazı', 'Nasıl çalışır?'] },
+
+    { id: 'kurulum-linux',
+      k: { pardus: 3, linux: 2.5, deb: 3, appimage: 3, apt: 2.5, debian: 2.5, kur: 1.5 },
+      a: '<b>Pardus / Linux kurulumu</b> — sürümünüze uygun kartı seçin:<br>• <b>Pardus 25</b> (Debian 13 / trixie tabanlı) ve <b>Pardus 23</b> (Debian 12 / bookworm tabanlı) için <a href="#indir">İndir</a> bölümünde ayrı .deb kartları vardır; ikisi de aynı paketi kullanır:<br><code>sudo apt install ./optimuslock_1.0.0_amd64.deb</code><br>Qt paketin içinde gelir, ek kurulum gerekmez; <b>glibc 2.36+</b> ile Pardus 23 (2.36) ve Pardus 25 (2.41) üzerinde çalışır.<br>• <b>AppImage:</b><br><code>chmod +x OptimusLock-1.0.0-x86_64.AppImage</code><br><code>./OptimusLock-1.0.0-x86_64.AppImage</code><br>Kurulumsuz alternatiftir; Pardus 23 ve 25\'te çalışır.',
+      g: { t: 'Linux paketlerini indir', h: '#indir' },
+      c: ['Sistem gereksinimleri', 'Wayland/X11 notu', 'Nasıl çalışır?'] },
+
+    { id: 'ozellikler',
+      k: { ozellik: 4, ne: 1, yapiyor: 2, yetenek: 3, kapsam: 3, neler: 2, islev: 3, fonksiyon: 3 },
+      a: '<b>OptimusLock özellikleri:</b><br>🖥 <b>Canlı ekran izleme</b> — öğrenci ekranlarını gerçek zamanlı görüntüleme<br>🔒 <b>Uzaktan ekran kilidi</b> — tek tıkla sınıf kilidi<br>🌐 <b>Web engelleme</b> — istenmeyen siteleri engelleme<br>🚫 <b>Uygulama engelleme</b> — programları seçici olarak kapatma<br>🛡 <b>Görev yöneticisi koruması</b> — öğrenci kapatamaz<br>📁 <b>Dosya paylaşımı</b> — sınıfa dosya dağıtma ve toplama<br>📊 <b>Cihaz panosu</b> — Veyon tarzı canlı cihaz listesi<br>⚙️ <b>Merkezi yönetim</b> — her şey Supabase üzerinden',
+      g: { t: 'Tüm özellikler', h: '#ozellikler' },
+      c: ['Canlı ekran nasıl çalışır?', 'Görev yöneticisi koruması', 'Dosya paylaşımı'] },
+
+    { id: 'canli-ekran',
+      k: { ekran: 2, canli: 3, izleme: 3, goruntu: 2.5, goruntuleme: 3, vnc: 3, yayin: 2.5, stream: 2.5, uzaktan: 1.5, monitör: 2, monitor: 2 },
+      a: '<b>Canlı ekran izleme:</b> Öğrenci bilgisayarları ekranlarını ~4 fps hızında JPEG olarak <b>5901</b> portundan yayınlar; öğretmen panelinden açtığınız pencere bu akışı gösterir (VNC değil, özel akış — daha hafif).<br><br>⚠️ Canlı görüntü için öğretmen ve öğrenci arasında <b>TCP 5901</b> portunun açık olması gerekir (Windows Güvenlik Duvarı\'nda giriş kuralı ekleyin).',
+      c: ['Özellikler neler?', 'Sistem gereksinimleri', 'Güvenlik duvarı'] },
+
+    { id: 'web-engel',
+      k: { web: 3, site: 3, internet: 1.5, engelleme: 2.5, engel: 2, url: 3, youtube: 2, yasak: 2.5, filtre: 3 },
+      a: '<b>Web engelleme:</b> Öğretmen panelindeki <i>Blok Listesi</i>\'ne eklediğiniz alan adları öğrenci bilgisayarında engellenir. Liste Supabase üzerinden tüm sınıfa anında dağılır; öğrenci tarayıcısında yasaklı site açılmaz.',
+      c: ['Uygulama engelleme', 'Özellikler neler?', 'Dosya paylaşımı'] },
+
+    { id: 'uygulama-engel',
+      k: { uygulama: 3, program: 3, app: 2.5, oyun: 2.5, engelleme: 1.5, yasak: 1.5 },
+      a: '<b>Uygulama engelleme:</b> Öğretmen paneline eklediğiniz program adları (ör. oyun, mesajlaşma) öğrenci bilgisayarında başlatılamaz. Engelleme Supabase komutlarıyla canlı olarak açılır/kapatılır.',
+      c: ['Web engelleme', 'Görev yöneticisi koruması', 'Özellikler neler?'] },
+
+    { id: 'taskguard',
+      k: { gorev: 3.5, yonetici: 3, taskguard: 4, yonetim: 2, kapat: 2, sonlandir: 2.5, koruma: 2.5, engel: 1 },
+      a: '<b>Görev yöneticisi koruması (TaskGuard):</b> Açıkken öğrenci OptimusLock\'u görev yöneticisinden sonlandıramaz ve uygulamayı kapatamaz. Öğretmen tek tıkla korumayı açıp kapatabilir — öğrenci modunda zaten tepsi/durum penceresinden çıkış seçeneği kaldırılmıştır.',
+      c: ['Uygulama engelleme', 'Öğrenci modu nedir?', 'Özellikler neler?'] },
+
+    { id: 'kilitle',
+      k: { kilitle: 4, kilit: 3, kilidi: 3.5, lock: 3.5, ekran: 1, ac: 1.5, unlock: 3 },
+      a: '<b>Uzaktan ekran kilidi:</b> Öğretmen panelindeki bir cihazı veya tüm sınıfı tek tıkla kilitleyebilirsiniz. Öğrenci ekranı kilit ekranına döner ve öğretmen açana kadar kullanılamaz. Komut Supabase üzerinden anında ulaşır.',
+      c: ['Özellikler neler?', 'Canlı ekran nasıl çalışır?', 'Nasıl çalışır?'] },
+
+    { id: 'dosya',
+      k: { dosya: 3.5, paylasim: 3, paylas: 3, gonder: 2.5, indirme: 1.5, dosya: 1.5, bucket: 2.5, folder: 2 },
+      a: '<b>Dosya paylaşımı:</b> Öğretmen bir dosyayı sınıfa gönderir; öğrenciler Supabase deposundan (<code>optimuslock-shares</code>) indirir. Öğrenci de dosya yükleyebilir — son olay öğrenci durum penceresinde görünür.',
+      c: ['Web engelleme', 'Özellikler neler?', 'Güvenlik'] },
+
+    { id: 'ilk-kurulum',
+      k: { sihirbaz: 3.5, wizard: 3, ilk: 2, ayar: 2.5, baglan: 2.5, adres: 1.5, anahtar: 2.5, key: 2, supabase: 1.5, yapilandirma: 3, config: 2.5 },
+      a: '<b>İlk kurulum sihirbazı:</b> Uygulama ilk açılışta otomatik olarak sihirbazı açar; burada Supabase <b>proje adresinizi</b> ve <b>anon anahtarınızı</b> girersiniz. SQL şeması (<code>supabase/schema.sql</code>) projeye bir kez çalıştırılır. Öğrenci bilgisayarlarında ayarlar kaydedilir ve uygulama her açılışta aynı yapılandırmayla başlar.',
+      c: ['Güvenlik nasıl sağlanıyor?', 'Sistem gereksinimleri', 'Windows kurulumu'] },
+
+    { id: 'kayit',
+      k: { kayit: 4, kayitol: 4, uye: 3, hesap: 3.5, account: 3, sifre: 2, eposta: 2, mail: 1.5, kurum: 1.5, giris: 3, login: 3 },
+      a: '<b>Kayıt / Giriş:</b> Sitedeki <a href="#kayit">Kayıt Ol</a> bölümünde <b>Kurum Kodu</b>, <b>Kurum Adı</b>, <b>E-posta</b> ve <b>Şifre</b> girerek tüm hizmetler için hesap açarsınız. Giriş yaptıktan sonra <b>optimuslock-kurulum.json</b> dosyanızı indirirsiniz — bu dosya öğrenci bilgisayarlarındaki kurulum sihirbazına bırakılır ve tüm alanları otomatik doldurur.',
+      g: { t: 'Kayıt ol', h: '#kayit' },
+      c: ['Kurulum dosyası nedir?', 'Kurulum adımları', 'İlk kurulum sihirbazı'] },
+
+    { id: 'sifremi-unuttum',
+      k: { sifremi: 5, unuttum: 5, sifre: 2.5, sifirla: 4, sifirlama: 4, reset: 4, forgot: 5, yenile: 1.5, giris: 1.5 },
+      a: '<b>Şifremi unuttum:</b> <a href="#kayit">Giriş Yap</a> sekmesindeki <b>"Şifremi unuttum"</b> bağlantısına tıklayın, e-posta adresinizi girin. Supabase size bir sıfırlama bağlantısı gönderir; bağlantıya tıkladığınızda <b>yeni şifre belirleme</b> ekranı açılır. Sorun yaşarsanız e-postanın spam klasörüne bakın — bağlantıların süresi vardır, yeniden istek gönderin.',
+      g: { t: 'Şifremi unuttum', h: '#kayit' },
+      c: ['Kayıt ol', 'Kurulum dosyası nedir?', 'Kurulum adımları'] },
+
+    { id: 'kontrol-paneli',
+      k: { kontrol: 4, panel: 2.5, kilitle: 4, kilitleme: 4, kilidini: 4, ac: 2, kilidiac: 5, unlock: 4, lock: 4, cihaz: 2, listele: 2 },
+      a: '<b>Kontrol Paneli:</b> Giriş yaptıktan sonra üst menüde <b>"Kontrol Paneli"</b> bölümü açılır. Kurumunuza kayıtlı tüm cihazlar çevrimiçi/çevrimdışı ve kilit durumuyla listelenir; her cihaz kartında <b>"🔒 Kilitle"</b> ve <b>"🔓 Kilidi Aç"</b> düğmeleri vardır. Komut saniyeler içinde öğrenci bilgisayarında uygulanır; liste 8 saniyede bir otomatik yenilenir. Bölümün altında yeni cihaz eklemek için <b>QR kodu</b> bulunur.',
+      g: { t: 'Kontrol paneli', h: '#kontrol' },
+      c: ['Kayıt ol', 'Nasıl çalışır?', 'Kurulum adımları'] },
+
+    { id: 'kurulum-dosyasi',
+      k: { dosya: 2, kurulumdosyasi: 4, json: 4, surukle: 3.5, birak: 3.5, otomatik: 2, yapi: 1.5, doldur: 3 },
+      a: '<b>Kurulum dosyası (optimuslock-kurulum.json):</b> Giriş yaptığınızda panelinizde indirilen tek dosyadır. Supabase adresi, anon anahtar ve kurum kodunu içerir. Öğrenci bilgisayarında kurulum sihirbazının Supabase adımına <b>sürükleyip bırakmanız</b> yeterlidir; alanlar otomatik dolar, tek tek giriş gerekmez.',
+      g: { t: 'Dosyayı indir', h: '#kayit' },
+      c: ['Kayıt ol', 'İlk kurulum sihirbazı', 'Windows kurulumu'] },
+
+    { id: 'kurulum',
+      k: { kurulum: 3, kurulumadim: 4, adim: 2.5, dort: 2, dagit: 3, surukle: 3, birak: 3, usb: 2 },
+      a: '<b>Kurulum adımları:</b> <a href="#kurulum">Kurulum</a> bölümünde 4 adım vardır: 1) <a href="#kayit">Kayıt Ol</a>, 2) öğretmen paketini kurun, 3) <b>optimuslock-kurulum.json</b> dosyasını indirin, 4) dosyayı öğrenci bilgisayarlarına dağıtın ve sihirbaza <b>sürükleyip bırakın</b>.',
+      g: { t: '4 adımlık kurulum', h: '#kurulum' },
+      c: ['Kayıt ol', 'Kurulum dosyası nedir?', 'Windows kurulumu'] },
+
+    { id: 'nasil-calisir',
+      k: { nasil: 2, calisir: 2.5, adim: 3, akis: 3, isleyis: 3, mimari: 2.5, yapilandirma: 1 },
+      a: '<b>Nasıl çalışır?</b><br>1. <b>Kurulum:</b> Öğretmen ve öğrenci bilgisayarlarına kurulum yapılır.<br>2. <b>Bağlantı:</b> Tüm cihazlar Supabase\'e bağlanır (kalıcı kimlik doğrulamalı).<br>3. <b>Yönetim:</b> Öğretmen panelinden kilitleme, engelleme, dosya gönderme ve canlı izleme yapılır; komutlar saniyeler içinde öğrenciye ulaşır.',
+      g: { t: 'Adımları gör', h: '#nasil' },
+      c: ['Windows kurulumu', 'Pardus kurulumu', 'Güvenlik'] },
+
+    { id: 'guvenlik',
+      k: { guvenlik: 4, supabase: 3, veri: 2, sifrele: 3, ssl: 3, tls: 3, anon: 3, rls: 3, veritabani: 2.5, bulut: 2, hosting: 2, api: 1.5, korunma: 3 },
+      a: '<b>Güvenlik:</b> Tüm iletişim <b>TLS</b> üzerinden Supabase\'e yapılır; veritabanı erişimi <b>anon anahtar</b> + <b>RLS politikaları</b> ile sınırlandırılır. Cihazlar yalnızca kendi komutlarını okur/yazar. Projeyi kendiniz barındırırsanız veri sizin kontrolünüzde kalır.',
+      g: { t: 'Güvenlik bölümü', h: '#guvenlik' },
+      c: ['KVKK ve güvenlik', 'İlk kurulum sihirbazı', 'İnternet gerekli mi?'] },
+
+    { id: 'kvkk',
+      k: { kvkk: 4, gizlilik: 4, yasal: 3.5, hukuk: 3, metin: 2, politika: 3.5, kosul: 3, izin: 2.5, onay: 2.5, kisisel: 3, veri: 1.5 },
+      a: '<b>KVKK &amp; yasal:</b> Sitedeki <a href="#yasal">KVKK Aydınlatma Metni</a>, <a href="#yasal">Gizlilik Politikası</a> ve <a href="#yasal">Kullanım Koşulları</a> metinleri hazırdır; kullanımdan önce <b>okul/kurum hukuk biriminden onay alınmalıdır</b>. Uygulama yalnızca cihaz adı, durum ve komut gibi sınırsal veriler işler; ekran görüntüleri kalıcı olarak saklanmaz.',
+      g: { t: 'Yasal metinler', h: '#yasal' },
+      c: ['Güvenlik nasıl sağlanıyor?', 'Hangi veriler toplanıyor?'] },
+
+    { id: 'gereksinim',
+      k: { gereksinim: 4, gerekli: 2, surum: 3, windows10: 4, windows11: 4, donanim: 3, qt: 3, isletim: 3.5, uyum: 3, destek: 2, calisir: 1.5, nerede: 1.5 },
+      a: '<b>Sistem gereksinimleri:</b><br>• <b>Windows:</b> Windows 10/11 (64 bit)<br>• <b>Linux:</b> Pardus 25 (Debian 13) ve Pardus 23 (Debian 12) için ayrı .deb kartları; tüm Debian türevleri için AppImage — <b>glibc 2.36+</b> ile derlenir, Qt kurulumu gerekmez<br>• Ekran kartı/donanım kısıtı yoktur; sınıf ağında internet (Supabase) erişimi yeterlidir.<br>• Canlı ekran için <b>X11</b> oturumu önerilir (Wayland\'da ekran yakalama sınırlı olabilir).',
+      c: ['Windows kurulumu', 'Pardus kurulumu', 'Güvenlik duvarı'] },
+
+    { id: 'fiyat',
+      k: { fiyat: 4, ucret: 4, bedava: 4, ucretsiz: 4, lisans: 3, maliyet: 3.5, satin: 3, abonelik: 3.5, odeme: 3.5 },
+      a: '<b>Ücretsizdir:</b> OptimusLock kurum içi kullanım için geliştirilmiş olup abonelik ücreti yoktur. Supabase\'in ücretsiz planı sınıf ölçeğinde yeterlidir. Yasal metinlerin kurum onayından geçirilmesi önerilir.',
+      c: ['Güvenlik nasıl sağlanıyor?', 'Sistem gereksinimleri'] },
+
+    { id: 'ogretmen-ogrenci',
+      k: { ogretmen: 3, ogrenci: 3, rol: 3, mod: 2.5, panel: 2.5, kim: 1.5, ayrac: 2.5 },
+      a: '<b>İki mod:</b><br>• <b>Öğretmen:</b> masaüstü paneli — cihaz panosu, canlı izleme, komutlar, ayarlar.<br>• <b>Öğrenci:</b> arka planda otomatik başlar, yalnızca tepsi simgesi ve durum penceresi vardır; çıkış seçeneği yoktur, öğretmen tarafından yönetilir.',
+      c: ['Özellikler neler?', 'Görev yöneticisi koruması', 'Windows kurulumu'] },
+
+    { id: 'internet',
+      k: { internet: 2.5, baglanti: 3, ag: 2.5, cevrimdisi: 3.5, offline: 3.5, lokally: 2, yerel: 2, wifi: 2 },
+      a: '<b>Ağ:</b> Komutlar ve durum bilgisi Supabase üzerinden aktarıldığı için cihazların <b>internet erişimi</b> olmalıdır. Okul yerel ağı yeterlidir; ayrıca canlı ekran için sınıf içi TCP 5901 bağlantısı gerekir.',
+      c: ['Güvenlik duvarı', 'Canlı ekran nasıl çalışır?', 'Güvenlik nasıl sağlanıyor?'] },
+
+    { id: 'guvenlik-duvari',
+      k: { duvar: 4, firewall: 4, port: 3.5, 5901: 4, acil: 2, engel: 1 },
+      a: '<b>Güvenlik duvarı:</b> Canlı ekran izlemesi için öğrenci bilgisayarında <b>TCP 5901</b> giden/giriş kuralı açılmalıdır (Windows: <i>Güvenlik Duvarı → Gelişmiş → Giden Kuralları</i>). Diğer iletişim 443 üzerinden Supabase ile yapılır, ek kural gerekmez.',
+      c: ['Canlı ekran nasıl çalışır?', 'İnternet gerekli mi?'] },
+
+    { id: 'kaldirma',
+      k: { kaldir: 4, uninstall: 4, sil: 3, temizle: 3, kaldirma: 3.5 },
+      a: '<b>Kaldırma:</b><br>• <b>Windows:</b> <i>Ayarlar → Uygulamalar → OptimusLock</i> veya kurulum klasöründeki <i>Kaldır OptimusLock.exe</i>.<br>• <b>Pardus:</b> <code>sudo apt remove optimuslock</code><br>Kaldırma öğrenci otomatik başlatma kayıtlarını da temizler.',
+      c: ['Windows kurulumu', 'Pardus kurulumu'] },
+
+    { id: 'veri-toplama',
+      k: { veri: 2.5, toplama: 3, saklama: 3, kayit: 2.5, log: 3, gecmis: 3, izleme: 1.5, kamera: 2 },
+      a: '<b>Hangi veriler toplanır?</b> Yalnızca cihaz adı, kimlik, son görülme zamanı, komutlar ve paylaşım dosyaları. Ekran akışı <b>kalıcı olarak saklanmaz</b>; sadece öğretmen izlediği sürece aktarılır. KVKK kapsamında sınırsal işlem yapılır.',
+      g: { t: 'KVKK metni', h: '#yasal' },
+      c: ['KVKK ve güvenlik', 'Güvenlik nasıl sağlanıyor?'] },
+
+    { id: 'wayland',
+      k: { wayland: 4, x11: 4, oturum: 3, ekran: 1, yakalama: 3, parche: 0 },
+      a: '<b>Wayland / X11:</b> Pardus\'ta ekran yakalama ve klavye kilidi <b>X11 oturumunda</b> çalışır. Wayland oturumunda canlı görüntü sınırlı olabilir — oturum seçim ekranından X11 seçebilirsiniz.',
+      c: ['Canlı ekran nasıl çalışır?', 'Sistem gereksinimleri'] },
+
+    { id: 'destek',
+      k: { destek: 2.5, iletisim: 4, telefon: 3, mail: 3, eposta: 3, hata: 3, sorun: 3, yardim: 3.5, bug: 3 },
+      a: '<b>Destek:</b> Kurulum, yapılandırma ve sorun giderme için proje dokümantasyonuna (<code>README.md</code>) ve <a href="#sss">SSS</a> bölümüne bakabilirsiniz. Hata durumunda uygulama günlüğüne (terminal çıktısı) bakılması önerilir.',
+      g: { t: 'SSS', h: '#sss' },
+      c: ['SSS', 'Güvenlik duvarı', 'İlk kurulum sihirbazı'] },
+
+    { id: 'sss',
+      k: { sss: 4, sikca: 3, sorulan: 3, soru: 2.5 },
+      a: 'Sık sorulan soruların tamamı <a href="#sss">SSS</a> bölümünde toplanmıştır — kurulum, izinler, ağ ve yasal konuları kapsar.',
+      g: { t: 'SSS bölümüne git', h: '#sss' },
+      c: ['Nasıl kurulur?', 'Güvenlik nasıl sağlanıyor?', 'Sistem gereksinimleri'] },
+  ];
+
+  const FALLBACK = '<b>Bunu tam çözemedim. 🙂</b> Şunları deneyebilirsiniz:',
+    FALLBACK_CHIPS = ['Nasıl kurulur?', 'Özellikler neler?', 'Canlı ekran nasıl çalışır?', 'KVKK ve güvenlik', 'Sistem gereksinimleri'];
+
+  function answerFor(text) {
+    const q = norm(text);
+    if (!q) return null;
+    let best = null, bestScore = 0;
+    for (const e of KB) {
+      let s = 0;
+      for (const kw in e.k) {
+        if (q.includes(kw)) s += e.k[kw];
+      }
+      // kelime tam eşleşmesine bonus
+      const words = q.split(' ');
+      for (const kw in e.k) {
+        if (words.includes(kw)) s += e.k[kw] * 0.5;
+      }
+      if (s > bestScore) { bestScore = s; best = e; }
+    }
+    if (best && bestScore >= 2.5) return best;
+    return null;
+  }
+
+  function addMsg(who, html) {
+    const div = document.createElement('div');
+    div.className = 'ol-m ' + who;
+    div.innerHTML = html;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  function addChips(list) {
+    if (!list || !list.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'ol-chips';
+    list.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'ol-chip';
+      b.type = 'button';
+      b.textContent = t;
+      b.addEventListener('click', () => { wrap.remove(); ask(t); });
+      wrap.appendChild(b);
+    });
+    msgs.appendChild(wrap);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function typing() {
+    const d = addMsg('bot ol-typing', '<i></i><i></i><i></i>');
+    d.classList.add('ol-typing');
+    return d;
+  }
+
+  function botReply(text) {
+    const t = typing();
+    setTimeout(() => {
+      t.remove();
+      const e = answerFor(text);
+      if (e) {
+        let html = e.a;
+        if (e.g) html += `<br><br><a href="${e.g.h}">→ ${e.g.t}</a>`;
+        addMsg('bot', html);
+        addChips(e.c);
+      } else {
+        addMsg('bot', FALLBACK);
+        addChips(FALLBACK_CHIPS);
+      }
+    }, 550 + Math.random() * 500);
+  }
+
+  function ask(text) {
+    text = (text || '').trim();
+    if (!text) return;
+    addMsg('user', text.replace(/</g, '&lt;'));
+    input.value = '';
+    botReply(text);
+  }
+
+  function greet() {
+    addMsg('bot', '<b>Merhaba! 👋</b> Ben <b>OptimusLock Asistanı</b>. BT sınıfı izleme ve yönetim sistemi hakkında merak ettiğiniz her şeyi sorabilirsiniz.');
+    addChips(['Nasıl kurulur?', 'Özellikler neler?', 'Canlı ekran nasıl çalışır?', 'KVKK ve güvenlik']);
+  }
+
+  // ---- olaylar
+  fab.addEventListener('click', () => {
+    const open = panel.classList.toggle('open');
+    fab.classList.toggle('open', open);
+    fab.setAttribute('aria-expanded', open);
+    if (open && !msgs.children.length) greet();
+    if (open) setTimeout(() => input.focus(), 250);
+  });
+  sendBtn.addEventListener('click', () => ask(input.value));
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter') ask(input.value); });
+  clearBtn.addEventListener('click', () => { msgs.innerHTML = ''; greet(); });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && panel.classList.contains('open')) fab.click();
+  });
+})();
+</script>
+
+<script>
+/* ---- QR kod uretim kutuphanesi: qrcode-generator (Kazuhiko Arase, MIT) ---- */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+
+<script>
+/* ================= KAYIT / GİRİŞ (gömülü Supabase) ================= */
+(function () {
+  // Proje bilgileri — sitede gömülüdür
+  const SB_URL = 'https://pouwakodeprohcipguyr.supabase.co';
+  const SB_KEY = 'sb_publishable_PYAfvJn45qwAhAULXfoOZQ_ii4u5FqB';
+
+  const $ = id => document.getElementById(id);
+  const panes = {
+    register: $('paneRegister'), login: $('paneLogin'), dash: $('paneDash'),
+    forgot: $('paneForgot'), reset: $('paneReset')
+  };
+  const tabR = $('tabRegister'), tabL = $('tabLogin');
+  let recoveryMode = false;   // şifre sıfırlama bağlantısından dönüldü mü
+
+  function show(name) {
+    Object.keys(panes).forEach(k => panes[k].classList.toggle('hidden', k !== name));
+    tabR.classList.toggle('on', name === 'register');
+    tabL.classList.toggle('on', name === 'login');
+  }
+  function msg(el, type, text) {
+    el.className = 'auth-msg show ' + type;
+    el.textContent = text;
+  }
+  function hide(el) { el.className = 'auth-msg'; el.textContent = ''; }
+
+  async function sb(path, opts) {
+    const res = await fetch(SB_URL + path, Object.assign({
+      headers: {
+        'apikey': SB_KEY,
+        'Content-Type': 'application/json'
+      }
+    }, opts || {}));
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* gövde yok */ }
+    if (!res.ok) {
+      const text = (data && (data.error_description || data.msg || data.message ||
+                    (data.error && data.error_description) || data.code)) || ('HTTP ' + res.status);
+      const err = new Error(text);
+      err.status = res.status;
+      err.body = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function trError(e) {
+    const t = (e && e.message) || '';
+    if (/Could not find the table|schema cache|relation .* does not exist/i.test(t))
+      return 'Veritabanı şeması hazır değil: Supabase panelinde SQL Editor\'ü açıp supabase/schema.sql dosyasının tamamını çalıştırın (kurumlar tablosu eksik görünüyor).';
+    if (/duplicate key|unique/i.test(t) && /kurum/i.test(t)) return 'Bu kurum kodu zaten kullanılıyor. Başka bir kod deneyin.';
+    if (/duplicate key|unique/i.test(t)) return 'Bu kayıt zaten var. Giriş yapmayı deneyin.';
+    if (/Invalid login credentials/i.test(t)) return 'E-posta veya şifre hatalı.';
+    if (/Email not confirmed/i.test(t)) return 'E-posta adresinizi doğrulamanız gerekiyor. Gelen kutunuzu (ve spam) kontrol edin.';
+    if (/Password should be/i.test(t)) return 'Şifre en az 6 karakter olmalı.';
+    if (/rate limit|too many/i.test(t)) return 'Çok fazla deneme yaptınız. Bir süre bekleyip tekrar deneyin.';
+    if (/Failed to fetch|NetworkError|Network request failed/i.test(t)) return 'Ağ hatası — internet bağlantınızı kontrol edin.';
+    return t || 'Bilinmeyen bir hata oluştu.';
+  }
+
+  // Oturum (basit kalıcılık)
+  const SESSION = 'ol_session_v1';
+  function saveSession(s) { try { localStorage.setItem(SESSION, JSON.stringify(s)); } catch (e) {} }
+  function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) { return null; } }
+  function clearSession() { try { localStorage.removeItem(SESSION); } catch (e) {} }
+
+  let session = loadSession();
+  let pending = null;   // kurum bilgisi eksik olan doğrulanmış oturum
+
+  function authHeaders(token) {
+    return { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  }
+
+  async function fetchKurum(token, uid) {
+    const rows = await sb('/rest/v1/kurumlar?id=eq.' + encodeURIComponent(uid) +
+                          '&select=kod,ad', { headers: authHeaders(token) });
+    return (rows && rows[0]) || null;
+  }
+
+  function enterDash(kurum) {
+    $('dMail').textContent = session.email;
+    $('dKurum').textContent = kurum.ad;
+    $('dKod').textContent = kurum.kod;
+    hide($('dMsg'));
+    setAuthUI(true);
+    show('dash');
+    loadDevices();
+    renderEnrollQr();
+  }
+
+  // ---- Doğrulama dönüşü: optimuslock.netlify.app adresine dönen
+  //      #access_token=... fragment'ini oturuma çevirir.
+  function handleAuthRedirect() {
+    const h = location.hash || '';
+    if (h.includes('access_token=')) {
+      const params = new URLSearchParams(h.slice(1));
+      const token = params.get('access_token');
+      const refresh = params.get('refresh_token');
+      if (!token) return false;
+      try {
+        // JWT payload'ından kullanıcı kimliği
+        const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        const uid = payload.sub;
+        const email = (payload.email || '').toLowerCase();
+        if (!uid) return false;
+        session = { token: token, refresh: refresh, uid: uid, email: email };
+        saveSession(session);
+        recoveryMode = params.get('type') === 'recovery';
+        // temiz adres çubuğu
+        history.replaceState(null, '', location.pathname + location.search);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    // Doğrulama/sıfırlama hatası ile döndüyse (süresi dolmuş bağlantı vb.)
+    if (h.includes('error=')) {
+      const params = new URLSearchParams(h.slice(1));
+      const code = params.get('error_code') || params.get('error') || '';
+      history.replaceState(null, '', location.pathname + location.search);
+      show('login');
+      if (/otp_expired|access_denied/i.test(code))
+        msg($('lMsg'), 'err', 'Bağlantının süresi dolmuş. Lütfen tekrar deneyin ("Şifremi unuttum" veya kayıt formunu kullanın).');
+      else
+        msg($('lMsg'), 'err', 'Bağlantı geçersiz. Lütfen tekrar deneyin.');
+      return false;
+    }
+    return false;
+  }
+
+  async function restore() {
+    if (!session || !session.token) return;
+    try {
+      const kurum = await fetchKurum(session.token, session.uid);
+      if (kurum) { session.kurum = kurum; saveSession(session); enterDash(kurum); }
+      else { clearSession(); session = null; }
+    } catch (e) {
+      // token süresi dolmuş olabilir
+      clearSession(); session = null;
+    }
+  }
+
+  // ---- sekmeler
+  tabR.addEventListener('click', () => { show('register'); hide($('rMsg')); });
+  tabL.addEventListener('click', () => { show('login'); hide($('lMsg')); });
+  $('toLogin').addEventListener('click', () => { show('login'); hide($('rMsg')); });
+  $('toRegister').addEventListener('click', () => { show('register'); hide($('lMsg')); });
+
+  // ---- şifremi unuttum
+  $('forgotLink').addEventListener('click', () => {
+    show('forgot');
+    $('fMail').value = $('lMail').value.trim();
+    hide($('fMsg'));
+    $('fMail').focus();
+  });
+  $('toLogin2').addEventListener('click', () => { show('login'); hide($('fMsg')); });
+
+  $('fBtn').addEventListener('click', async () => {
+    const mail = $('fMail').value.trim();
+    const m = $('fMsg');
+    hide(m);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+      msg(m, 'err', 'Geçerli bir e-posta adresi girin.');
+      return;
+    }
+    const btn = $('fBtn');
+    btn.disabled = true; btn.textContent = 'Gönderiliyor...';
+    try {
+      await sb('/auth/v1/recover', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: mail,
+          redirect_to: 'https://optimuslock.netlify.app/',
+          options: { emailRedirectTo: 'https://optimuslock.netlify.app/' }
+        })
+      });
+      msg(m, 'ok', 'Sıfırlama bağlantısı gönderildi! E-postanızı (ve spam klasörünü) kontrol edin. Bağlantıya tıkladığınızda yeni şifre belirlemeniz istenecek.');
+    } catch (e) {
+      msg(m, 'err', trError(e));
+    } finally {
+      btn.disabled = false; btn.textContent = 'Sıfırlama Bağlantısı Gönder';
+    }
+  });
+
+  // ---- yeni şifre (recovery bağlantısı)
+  $('rsBtn').addEventListener('click', async () => {
+    const p1 = $('rsPass').value, p2 = $('rsPass2').value;
+    const m = $('rsMsg');
+    hide(m);
+    if (p1.length < 6) { msg(m, 'err', 'Şifre en az 6 karakter olmalı.'); return; }
+    if (p1 !== p2) { msg(m, 'err', 'Şifreler eşleşmiyor.'); return; }
+    if (!session || !session.token) {
+      msg(m, 'err', 'Oturum bağlantısı süresi dolmuş. Lütfen tekrar "Şifremi unuttum" isteği gönderin.');
+      return;
+    }
+    const btn = $('rsBtn');
+    btn.disabled = true; btn.textContent = 'Güncelleniyor...';
+    try {
+      await sb('/auth/v1/user', {
+        method: 'PUT',
+        headers: authHeaders(session.token),
+        body: JSON.stringify({ password: p1 })
+      });
+      recoveryMode = false;
+      $('rsPass').value = ''; $('rsPass2').value = '';
+      clearSession(); session = null;
+      show('login');
+      $('lMail').value = ''; $('lPass').value = '';
+      msg($('lMsg'), 'ok', 'Şifreniz güncellendi. Yeni şifrenizle giriş yapın.');
+    } catch (e) {
+      msg(m, 'err', trError(e));
+    } finally {
+      btn.disabled = false; btn.textContent = 'Şifreyi Güncelle';
+    }
+  });
+
+  // ---- sekme/geçiş yardımcıları (tamamlama modu için ortak)
+  function startCompletion(p, email) {
+    pending = p;
+    show('register');
+    $('rMail').value = email || '';
+    $('rKod').focus();
+    msg($('rMsg'), 'info', 'E-postanız doğrulandı ama kurum bilgisi kaydedilemedi. Kurum kodu ve adını girip kaydı tamamlayın.');
+  }
+
+  // ---- kayıt
+  $('rBtn').addEventListener('click', async () => {
+    const kod = $('rKod').value.trim();
+    const ad = $('rAd').value.trim();
+    const mail = $('rMail').value.trim();
+    const pass = $('rPass').value;
+    const m = $('rMsg');
+    hide(m);
+
+    if (!/^[A-Za-z0-9_-]{3,32}$/.test(kod)) {
+      msg(m, 'err', 'Kurum kodu 3-32 karakter olmalı; yalnızca harf, rakam, tire ve alt çizgi. Örnek: ATATURK-LISESI');
+      return;
+    }
+    if (ad.length < 2) { msg(m, 'err', 'Kurum (okul) adını girin.'); return; }
+
+    const btn = $('rBtn');
+
+    // Tamamlama modu: e-posta doğrulaması yüzünden satırı yazılamamış oturum
+    if (pending && pending.token) {
+      if (!/^[A-Za-z0-9_-]{3,32}$/.test(kod)) return;
+      btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+      try {
+        await sb('/rest/v1/kurumlar', {
+          method: 'POST',
+          headers: Object.assign(authHeaders(pending.token), { 'Prefer': 'return=minimal' }),
+          body: JSON.stringify({ id: pending.uid, kod: kod, ad: ad })
+        });
+        session = { token: pending.token, uid: pending.uid, email: pending.email, kurum: { kod: kod, ad: ad } };
+        pending = null;
+        saveSession(session);
+        enterDash(session.kurum);
+      } catch (e) {
+        msg(m, 'err', trError(e));
+      } finally {
+        btn.disabled = false; btn.textContent = 'Kayıt Ol';
+      }
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { msg(m, 'err', 'Geçerli bir e-posta adresi girin.'); return; }
+    if (pass.length < 6) { msg(m, 'err', 'Şifre en az 6 karakter olmalı.'); return; }
+
+    btn.disabled = true; btn.textContent = 'Kayıt yapılıyor...';
+    try {
+      const data = await sb('/auth/v1/signup', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: mail,
+          password: pass,
+          data: { kurum_kodu: kod, kurum_adi: ad },
+          // Doğrulama bağlantısı bu adrese yönlendirilir (Netlify yayını)
+          options: { emailRedirectTo: 'https://optimuslock.netlify.app/' }
+        })
+      });
+
+      const token = data && data.access_token;
+      const uid = data && data.user && data.user.id;
+      if (token && uid) {
+        // e-posta doğrulama kapalıysa oturum açıldı → kurum kaydını ekle
+        await sb('/rest/v1/kurumlar', {
+          method: 'POST',
+          headers: Object.assign(authHeaders(token), { 'Prefer': 'return=minimal' }),
+          body: JSON.stringify({ id: uid, kod: kod, ad: ad })
+        });
+        session = { token: token, uid: uid, email: mail, kurum: { kod: kod, ad: ad } };
+        saveSession(session);
+        enterDash(session.kurum);
+      } else {
+        msg(m, 'info', 'Kayıt alındı! E-postanıza gönderilen doğrulama bağlantısına tıklayın, sonra "Giriş Yap" sekmesinden giriş yapın.');
+      }
+    } catch (e) {
+      msg(m, 'err', trError(e));
+    } finally {
+      btn.disabled = false; btn.textContent = 'Kayıt Ol';
+    }
+  });
+
+  // ---- giriş
+  $('lBtn').addEventListener('click', async () => {
+    const mail = $('lMail').value.trim();
+    const pass = $('lPass').value;
+    const m = $('lMsg');
+    hide(m);
+    if (!mail || !pass) { msg(m, 'err', 'E-posta ve şifrenizi girin.'); return; }
+
+    const btn = $('lBtn');
+    btn.disabled = true; btn.textContent = 'Giriş yapılıyor...';
+    try {
+      const data = await sb('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: mail, password: pass })
+      });
+      const token = data && data.access_token;
+      const uid = data && data.user && data.user.id;
+      if (!token || !uid) throw new Error('Oturum açılamadı.');
+
+      const kurum = await fetchKurum(token, uid);
+      if (!kurum) {
+        // E-posta doğrulaması yüzünden kayıt satırı yazılamamış olabilir → tamamla
+        startCompletion({ token: token, uid: uid, email: mail }, mail);
+        return;
+      }
+      session = { token: token, uid: uid, email: mail, kurum: kurum };
+      saveSession(session);
+      enterDash(kurum);
+    } catch (e) {
+      msg(m, 'err', trError(e));
+    } finally {
+      btn.disabled = false; btn.textContent = 'Giriş Yap';
+    }
+  });
+
+  // ---- kurulum dosyası indirme
+  $('dlBtn').addEventListener('click', () => {
+    if (!session || !session.kurum) return;
+    const cfg = {
+      supabaseUrl: SB_URL,
+      supabaseAnonKey: SB_KEY,
+      kurumKodu: session.kurum.kod,
+      kurumAdi: session.kurum.ad
+    };
+    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'optimuslock-kurulum.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    msg($('dMsg'), 'ok', 'Dosya indirildi. Öğrenci bilgisayarlarında kurulum sihirbazına bu dosyayı bırakın.');
+  });
+
+  // ================= AKILLI TAHTA KONTROL =================
+  const CTRL = { timer: null };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function setAuthUI(on) {
+    document.body.classList.toggle('authed', !!on);
+    if (on) {
+      if (!CTRL.timer) CTRL.timer = setInterval(() => {
+        if (document.body.classList.contains('authed') && document.visibilityState === 'visible')
+          loadDevices(true);
+      }, 8000);
+    } else if (CTRL.timer) {
+      clearInterval(CTRL.timer); CTRL.timer = null;
+      $('ctrlList').innerHTML = '';
+      $('ctrlEmpty').classList.add('hidden');
+      $('ctrlMsg').textContent = '';
+    }
+  }
+
+  function ctrlNote(text, kind) {
+    const el = $('ctrlMsg');
+    el.className = 'dev-msg' + (kind ? ' ' + kind : '');
+    el.textContent = text || '';
+    if (text && kind === 'ok') {
+      setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 4000);
+    }
+  }
+
+  async function loadDevices(silent) {
+    const list = $('ctrlList'), empty = $('ctrlEmpty');
+    if (!session || !session.token || !session.kurum) {
+      $('ctrlInfo').innerHTML = 'Kontrol için <b>giriş yapın</b>.';
+      list.innerHTML = ''; empty.classList.remove('hidden');
+      return;
+    }
+    $('ctrlInfo').innerHTML = 'Kurum: <b>' + esc(session.kurum.ad) + '</b> (' +
+      esc(session.kurum.kod) + ')';
+    if (!silent) ctrlNote('Cihazlar alınıyor...');
+    try {
+      const rows = await sb(
+        '/rest/v1/devices?select=id,name,role,os,ip,last_seen,locked,task_guard,app_version' +
+        '&kurum_kodu=eq.' + encodeURIComponent(session.kurum.kod) +
+        '&order=name.asc', { headers: authHeaders(session.token) });
+      renderDevices(rows || []);
+      if (!silent) ctrlNote('');
+    } catch (e) {
+      if (!silent) ctrlNote(trError(e), 'err');
+    }
+  }
+
+  function renderDevices(rows) {
+    const list = $('ctrlList'), empty = $('ctrlEmpty');
+    if (!rows.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+    empty.classList.add('hidden');
+    const now = Date.now();
+    list.innerHTML = rows.map(d => {
+      const seen = d.last_seen ? new Date(d.last_seen).getTime() : 0;
+      const online = seen && (now - seen) < 35000;
+      const isLocked = !!d.locked;
+      const roleTxt = d.role === 'teacher' ? 'Öğretmen' : 'Öğrenci';
+      const ipTxt = d.ip ? esc(d.ip) : '—';
+      const osTxt = d.os ? esc(d.os) : '—';
+      const act = isLocked
+        ? `<button type="button" class="btn btn-primary" data-act="unlock" data-id="${esc(d.id)}">🔓 Kilidi Aç</button>`
+        : `<button type="button" class="btn btn-outline" data-act="lock" data-id="${esc(d.id)}">🔒 Kilitle</button>`;
+      return `<div class="dev-card" data-card="${esc(d.id)}">
+        <div class="dev-top">
+          <div class="dev-ava">${d.role === 'teacher' ? '👩‍🏫' : '💻'}</div>
+          <div>
+            <div class="dev-name">${esc(d.name || 'İsimsiz cihaz')}</div>
+            <div class="dev-sub">${roleTxt}${d.app_version ? ' · v' + esc(d.app_version) : ''}</div>
+          </div>
+        </div>
+        <div class="badges">
+          <span class="badge ${online ? 'on' : 'off'}">${online ? '● Çevrimiçi' : '● Çevrimdışı'}</span>
+          <span class="badge ${isLocked ? 'locked' : 'unlocked'}">${isLocked ? '🔒 Ekran kilitli' : '🔓 Kilit açık'}</span>
+          ${d.task_guard ? '<span class="badge" style="background:#FEF3C7;color:#B45309">Görev yöneticisi engeli</span>' : ''}
+        </div>
+        <div class="dev-meta">
+          <span>Sistem: <b>${osTxt}</b></span>
+          <span>IP: <b>${ipTxt}</b></span>
+          <span>Son görülme: <b>${seen ? esc(new Date(seen).toLocaleTimeString('tr-TR')) : '—'}</b></span>
+        </div>
+        <div class="dev-msg" data-msg="${esc(d.id)}"></div>
+        <div class="dev-acts">${act}</div>
+      </div>`;
+    }).join('');
+  }
+
+  async function sendCtrl(deviceId, type) {
+    if (!session || !session.token || !session.kurum) return;
+    const note = (t, k) => {
+      const el = document.querySelector('[data-msg="' + deviceId + '"]');
+      if (el) { el.className = 'dev-msg' + (k ? ' ' + k : ''); el.textContent = t; }
+    };
+    note('Komut gönderiliyor...');
+    try {
+      await sb('/rest/v1/commands', {
+        method: 'POST',
+        headers: Object.assign(authHeaders(session.token), { 'Prefer': 'return=minimal' }),
+        body: JSON.stringify({
+          type: type,                    // lock | unlock
+          payload: {},
+          device_id: deviceId,
+          kurum_kodu: session.kurum.kod
+        })
+      });
+      note(type === 'lock' ? '✓ Kilitleme komutu gönderildi' : '✓ Kaldırma komutu gönderildi', 'ok');
+      ctrlNote(type === 'lock'
+        ? 'Kilitleme komutu gönderildi — cihaz saniyeler içinde uygulayacak.'
+        : 'Kilit kaldırma komutu gönderildi — cihaz saniyeler içinde uygulayacak.', 'ok');
+      setTimeout(() => loadDevices(true), 2500);   // cihaz komutu işleyince durumu tazele
+    } catch (e) {
+      note(trError(e), 'err');
+      ctrlNote('Komut gönderilemedi.', 'err');
+    }
+  }
+
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest && ev.target.closest('.dev-acts .btn[data-act]');
+    if (!b) return;
+    ev.preventDefault();
+    if (b.disabled) return;
+    b.disabled = true;
+    const act = b.getAttribute('data-act');
+    sendCtrl(b.getAttribute('data-id'), act === 'lock' ? 'lock' : 'unlock')
+      .finally(() => { b.disabled = false; });
+  });
+
+  $('ctrlRefresh').addEventListener('click', () => loadDevices());
+
+  // ================= YENİ CİHAZ EKLEME (QR) =================
+  const ENROLL = { qrKey: '' };
+
+  function renderEnrollQr() {
+    const card = $('enrollQrCard');
+    if (!card) return;
+    if (!session || !session.kurum) { card.innerHTML = ''; ENROLL.qrKey = ''; return; }
+    // QR kayıt paketi — OptimusLock Mobil bunu tarar (did yok: telefon kimliği üretir)
+    const payload = JSON.stringify({
+      t: 'ol-enroll', v: 1, url: SB_URL, key: SB_KEY,
+      kk: session.kurum.kod, ka: session.kurum.ad
+    });
+    if (payload === ENROLL.qrKey) return;
+    ENROLL.qrKey = payload;
+    try {
+      const qr = qrcode(0, 'M');   // 0 = otomatik sürüm seçimi
+      qr.addData(payload);
+      qr.make();
+      card.innerHTML = qr.createImgTag(4, 4, 'OptimusLock kayıt QR kodu');
+    } catch (e) {
+      card.innerHTML = '<span style="color:#64748B;font-size:13px">QR oluşturulamadı</span>';
+    }
+  }
+
+  // QR 10 saniyede bir tazelenir
+  renderEnrollQr();
+  setInterval(() => {
+    if (document.body.classList.contains('authed') &&
+        document.visibilityState === 'visible') {
+      renderEnrollQr();
+    }
+  }, 10000);
+
+  // ---- çıkış
+  $('outBtn').addEventListener('click', () => {
+    clearSession(); session = null;
+    $('lPass').value = '';
+    setAuthUI(false);
+    show('login');
+    msg($('lMsg'), 'info', 'Çıkış yapıldı.');
+  });
+
+  // oturum varsa geri yükle; doğrulama dönüşü varsa önce onu işle
+  (async () => {
+    if (handleAuthRedirect()) {
+      // şifre sıfırlama bağlantısı → yeni şifre formu
+      if (recoveryMode) { show('reset'); $('rsPass').focus(); return; }
+      try {
+        const kurum = await fetchKurum(session.token, session.uid);
+        if (kurum) {
+          session.kurum = kurum;
+          saveSession(session);
+          enterDash(kurum);
+          show('dash');
+        } else {
+          // e-posta doğrulandı ama kurum satırı yok → tamamla
+          startCompletion(session, session.email);
+        }
+      } catch (e) {
+        // token geçersiz veya şema hazır değil → nedeni göster, normal akışa düş
+        clearSession(); session = null;
+        show('register');
+        msg($('rMsg'), 'err', trError(e));
+      }
+      return;
+    }
+    restore();
+  })();
+})();
+</script>
+</body>
+</html>

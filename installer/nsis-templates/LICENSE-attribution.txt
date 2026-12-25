@@ -1,0 +1,45 @@
+OptimusLock — NSIS şablonlarına ilişkin atıf / attribution
+==========================================================
+
+Bu klasördeki dosyalar (installer.nsi, common.nsh, multiUser.nsh,
+multiUserUi.nsh, assistedInstaller.nsh, installSection.nsh, uninstaller.nsh,
+oneClick.nsh, messages.yml, assistedMessages.yml ve include\ altındaki tüm
+.nsh dosyaları) MODİFİYE EDİLMEDEN kopyalanmıştır.
+
+Kaynak
+------
+  electron-builder 25.1.8
+  paket: app-builder-lib
+  yol  : node_modules/app-builder-lib/templates/nsis/
+
+Kopyalama sırasında kullanılan komşu proje "gorev-panosu" yalnızca OKUNMUŞTUR;
+hiçbir dosyası değiştirilmemiştir. Kopyalama tek seferlik yapılmış, sonuç bu
+klasöre sabitlenmiştir (derleme sırasında electron-builder'a ihtiyaç yoktur).
+
+Lisans
+------
+MIT — tam metin: LICENSE-electron-builder.txt
+  Copyright (c) 2015 Loopline Systems
+
+Ek bileşenler
+-------------
+* LangString metinleri (generated\*.nsh), messages.yml ve assistedMessages.yml
+  içinden electron-builder'ın nsisLang.js mantığıyla üretilmiştir; yalnızca
+  TR (LCID 1055) ve EN (LCID 1033) dilleri için derlenir. Yeniden üretim:
+  node installer\regen_nsis_messages.js
+
+* nsis-plugins\x86-unicode\*.dll electron-builder'ın NSIS eklenti paketinden
+  (nsis-resources-3.4.1) alınmıştır: UAC, StdUtils, WinShell, nsProcess ve
+  şablonların geri kalanı için gereken eklentiler. Her bir eklentinin kendi
+  lisansı kendi projelerine aittir (NSIS bileşenleri NSIS/PD, StdUtils zlib,
+  UAC zlib vb.).
+
+* Sihirbazın kendisi (installer\OptimusLock.nsi) OptimusLock'a aittir ve bu
+  şablonlara yalnızca tanımlar + başlık sağlar.
+
+Kullanım
+--------
+  powershell -ExecutionPolicy Bypass -File installer\build_nsis.ps1
+
+Görev Panosu projesinin NSIS şablonlarını kullanmasıyla aynı MIT kapsamında
+kullanılmaktadır; özgün şablonların yazarlarına kredi düşülür.

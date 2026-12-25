@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=OptimusLock Pano
+GenericName=Digital Signage Board
+GenericName[tr]=Dijital Pano
+Comment=Sınıf ve koridor ekranları için tam ekran dijital pano
+Comment[tr]=Sınıf ve koridor ekranları için tam ekran dijital pano
+Keywords=display;board;signage;education;clock;
+Keywords[tr]=pano;ekran;duyuru;saat;ders;etkinlik;
+Exec=OptimusLockPano
+Icon=OptimusLockPano
+Terminal=false
+Categories=Education;Utility;
+StartupNotify=true
+StartupWMClass=OptimusLockPano

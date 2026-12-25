@@ -1,0 +1,28 @@
+OPTIMUSLOCK — GİZLİLİK POLİTİKASI
+
+1. Genel
+Bu gizlilik politikası, OptimusLock yazılımının kullanımı sırasında hangi bilgilerin toplandığını, bu bilgilerin nasıl kullanıldığını ve korunduğunu açıklamaktadır.
+
+2. Toplanan Bilgiler
+- Cihaz bilgileri: bilgisayar adı, işletim sistemi, IP adresi, uygulama sürümü.
+- Durum bilgileri: son bağlantı zamanı, çevrimiçi olma durumu, ekran kilidi ve koruma durumları.
+- Yönetim bilgileri: öğretmen tarafından uygulanan engel listeleri, gönderilen komutlar ve dosya paylaşım kayıtları.
+- Yasal onay bilgileri: KVKK aydınlatma metni, gizlilik politikası ve kullanım koşullarının onay zamanı.
+
+3. Bilgilerin Kullanımı
+Toplanan bilgiler yalnızca eğitim kurumu bünyesinde bilgisayar yönetimi, güvenlik, izin verilmeyen içeriklere erişimin engellenmesi ve teknik destek amaçlarıyla kullanılır. Reklam, pazarlama veya üçüncü kişilere satış amacıyla kullanılmaz.
+
+4. Üçüncü Taraflar
+Veriler, bulut veritabanı hizmeti sağlayıcısı Supabase üzerinde barındırılır. Sağlayıcı, verilerin işlenmesi kapsamında yalnızca Kurum'un talimatları doğrultusunda hareket eder. Yasal zorunluluk halinde yetkili mercilerle paylaşım yapılabilir.
+
+5. Güvenlik
+Veriler aktarımda TLS/HTTPS, erişimde anahtar (API anahtarı) tabanlı doğrulama ile korunur. Erişim yetkileri rol bazlı (öğrenci/öğretmen) olarak sınırlandırılmıştır.
+
+6. Çerez ve İzleme
+OptimusLock bir masaüstü uygulamasıdır; web çerezi veya üçüncü taraf izleme (tracking) teknolojisi kullanmaz.
+
+7. Değişiklikler
+Bu politika, mevzuat veya uygulama değişikliklerine göre güncellenebilir. Güncel sürüm her zaman uygulama içinde erişilebilirdir.
+
+8. İletişim
+Gizlilikle ilgili sorularınız için Kurumun bilgi işlem birimine başvurabilirsiniz.

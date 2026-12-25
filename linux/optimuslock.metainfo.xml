@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AppStream metainfo — Pardus Yazılım Merkezi / GNOME Software / Discover
+  bu dosyayı /usr/share/metainfo/ altından okur. Mağaza kaydı için
+  şarttır: uygulama adı, özeti, açıklaması, kategorisi ve başlatılabilir
+  girdisi buradan gelir.
+-->
+<component type="desktop-application">
+  <id>OptimusLock.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+
+  <name>OptimusLock</name>
+  <name xml:lang="tr">OptimusLock</name>
+  <summary>BT sınıfı bilgisayar izleme, kilitleme ve engelleme</summary>
+  <summary xml:lang="tr">BT sınıfı bilgisayar izleme, kilitleme ve engelleme</summary>
+
+  <description>
+    <p>
+      OptimusLock, BT (Bilgi Teknolojileri) sınıfları için çapraz platformlu
+      bilgisayar yönetim ve izleme uygulamasıdır. Sınıftaki bilgisayarlar
+      tek bir panelden yönetilir: cihaz listesi ve çevrimiçi durum, uzaktan
+      ekran kilidi, web/uygulama/görev yöneticisi engelleme, dosya
+      paylaşımı ve canlı ekran izleme.
+    </p>
+    <p>
+      Öğretmen masaüstündeki kısayolla izleme ekranını açar, öğrenci
+      bilgisayarı ise yalnızca tepsi simgesinde kalır ve açılışta otomatik
+      başlatılır. Windows ve Pardus üzerinde aynı arayüz çalışır.
+    </p>
+    <p>
+      Qt kütüphaneleri paketin içindedir; hedef sistemde Qt6 kurulu olması
+      gerekmez. İlk açılışta kurulum sihirbazı açılır ve kurum kodu ile
+      Supabase bağlantısı sorulur.
+    </p>
+  </description>
+
+  <url type="homepage">https://optimuslock.netlify.app/</url>
+  <url type="bugtracker">https://optimuslock.netlify.app/#sss</url>
+  <url type="help">https://optimuslock.netlify.app/#nasil</url>
+
+  <launchable type="desktop-id">OptimusLock.desktop</launchable>
+  <provides>
+    <binary>OptimusLock</binary>
+  </provides>
+
+  <categories>
+    <category>Education</category>
+    <category>System</category>
+    <category>Utility</category>
+  </categories>
+
+  <keywords>
+    <keyword xml:lang="tr">sınıf</keyword>
+    <keyword xml:lang="tr">bilgisayar</keyword>
+    <keyword xml:lang="tr">izleme</keyword>
+    <keyword xml:lang="tr">kilitleme</keyword>
+    <keyword xml:lang="tr">engelleme</keyword>
+    <keyword xml:lang="tr">öğretmen</keyword>
+    <keyword xml:lang="tr">okul</keyword>
+    <keyword>monitoring</keyword>
+    <keyword>classroom</keyword>
+    <keyword>lock</keyword>
+  </keywords>
+
+  <developer_name>OptimusLock Projesi</developer_name>
+  <developer_name xml:lang="tr">OptimusLock Projesi</developer_name>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="1.0.0" date="2026-12-21"/>
+  </releases>
+</component>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>OptimusLockPano.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+
+  <name>OptimusLock Pano</name>
+  <name xml:lang="tr">OptimusLock Pano</name>
+  <summary>Sınıf ve koridor ekranları için tam ekran dijital pano</summary>
+  <summary xml:lang="tr">Sınıf ve koridor ekranları için tam ekran dijital pano</summary>
+
+  <description>
+    <p>
+      OptimusLock Dijital Pano, sınıf ve koridor ekranlarında tam ekran
+      çalışan bir gösterge panosudur: büyük saat ve Türkçe uzun tarih,
+      ders programına göre içinde bulunulan ve sıradaki ders, yoklama özeti
+      ve dönen duyuru kartları gösterir.
+    </p>
+    <p>
+      Duyurular OptimusLock Yönetim programından yayınlanır ve pano
+      tarafından otuz saniyede bir yenilenir. Uygulama Ctrl+Q ile kapatılır.
+    </p>
+  </description>
+
+  <url type="homepage">https://optimuslock.netlify.app/</url>
+  <url type="bugtracker">https://optimuslock.netlify.app/#sss</url>
+  <url type="help">https://optimuslock.netlify.app/#nasil</url>
+
+  <launchable type="desktop-id">OptimusLockPano.desktop</launchable>
+  <provides>
+    <binary>OptimusLockPano</binary>
+  </provides>
+
+  <categories>
+    <category>Education</category>
+    <category>Utility</category>
+  </categories>
+
+  <keywords>
+    <keyword xml:lang="tr">pano</keyword>
+    <keyword xml:lang="tr">ekran</keyword>
+    <keyword xml:lang="tr">duyuru</keyword>
+    <keyword xml:lang="tr">saat</keyword>
+    <keyword xml:lang="tr">ders</keyword>
+    <keyword>display</keyword>
+    <keyword>signage</keyword>
+  </keywords>
+
+  <developer_name>OptimusLock Projesi</developer_name>
+  <developer_name xml:lang="tr">OptimusLock Projesi</developer_name>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="1.0.0" date="2026-12-25"/>
+  </releases>
+</component>

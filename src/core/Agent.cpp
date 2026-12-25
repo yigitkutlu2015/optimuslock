@@ -1,0 +1,246 @@
+#include "Agent.h"
+
+#include "core/AppBlocker.h"
+#include "core/CommandService.h"
+#include "core/FileShareService.h"
+#include "core/HeartbeatService.h"
+#include "core/LockController.h"
+#include "core/TaskGuard.h"
+#include "core/WebBlocker.h"
+#include "platform/Platform.h"
+#include "stream/ScreenStreamer.h"
+
+#include <QDebug>
+#include <QJsonArray>
+#include <QJsonObject>
+
+Agent::Agent(const AppConfig& cfg, QObject* parent)
+    : QObject(parent)
+    , m_cfg(cfg)
+{
+    m_api = new SupabaseClient(m_cfg.normalizedUrl(), m_cfg.supabaseAnonKey, this);
+
+    m_taskGuard = new TaskGuard(&m_cfg, this);
+    m_lock = new LockController(m_cfg.computerName, m_taskGuard, this);
+    m_webBlocker = new WebBlocker(m_api, this);
+    m_appBlocker = new AppBlocker(m_api, [this]() { return m_taskGuard->isEnabled(); }, this);
+    m_fileShare = new FileShareService(m_api, m_cfg.deviceId, this);
+    m_streamer = new ScreenStreamer([this] { return m_cfg.deviceId; }, this);
+
+    // Çok kiracılık: tüm servisler yalnızca bu kurumun verisini görür
+    m_webBlocker->setKurumKodu(m_cfg.kurumKodu);
+    m_appBlocker->setKurumKodu(m_cfg.kurumKodu);
+    m_fileShare->setKurumKodu(m_cfg.kurumKodu);
+
+    m_heartbeat = new HeartbeatService(m_api, &m_cfg, this);
+    m_heartbeat->setExtraFieldsProvider([this]() { return heartbeatExtra(); });
+    connect(m_heartbeat, &HeartbeatService::deviceRegistered, this,
+            [this](const QString& id) {
+                m_cfg.deviceId = id;
+                m_fileShare->setMyDeviceId(id);
+                emit notification(QStringLiteral("OptimusLock"),
+                                  QStringLiteral("Cihaz kaydı tamamlandı."));
+            });
+    connect(m_heartbeat, &HeartbeatService::heartbeatFailed, this, [this](const QString& err) {
+        emit cloudError(err);
+        emit connectionChanged(false);
+    });
+    connect(m_heartbeat, &HeartbeatService::heartbeatOk, this, [this]() {
+        emit connectionChanged(true);
+    });
+
+    if (m_cfg.isStudent()) {
+        m_commands = new CommandService(
+            m_api, [this]() { return m_cfg.deviceId; },
+            [this](const Command& c) -> QString {
+                const QJsonObject p = c.payload;
+                if (c.type == QLatin1String("lock")) {
+                    m_lock->lock(p.value(QLatin1String("message")).toString());
+                    return {};
+                }
+                if (c.type == QLatin1String("unlock")) {
+                    m_lock->unlock();
+                    return {};
+                }
+                if (c.type == QLatin1String("taskguard")) {
+                    m_taskGuard->setEnabled(p.value(QLatin1String("enabled")).toBool());
+                    return {};
+                }
+                if (c.type == QLatin1String("reload")) {
+                    m_webBlocker->refreshNow();
+                    m_appBlocker->refreshNow();
+                    return {};
+                }
+                if (c.type == QLatin1String("send_file")) {
+                    m_fileShare->download(p.value(QLatin1String("path")).toString(),
+                                          p.value(QLatin1String("name")).toString());
+                    return {};
+                }
+                if (c.type == QLatin1String("message")) {
+                    emit notification(p.value(QLatin1String("title"))
+                                              .toString(QStringLiteral("OptimusLock")),
+                                      p.value(QLatin1String("message")).toString());
+                    return {};
+                }
+                return QStringLiteral("Bilinmeyen komut: %1").arg(c.type);
+            },
+            this);
+    }
+
+    if (m_commands)
+        m_commands->setKurumKodu(m_cfg.kurumKodu);
+
+    m_teacherTimer.setInterval(5000);
+    connect(&m_teacherTimer, &QTimer::timeout, this, &Agent::refreshTeacherData);
+}
+
+void Agent::refreshTeacherData()
+{
+    if (!isTeacher() || m_fetching)
+        return;
+    m_fetching = true;
+    fetchDevices([this](bool ok, const QList<Device>& devices, const QString& err) {
+        m_fetching = false;
+        if (ok)
+            emit devicesUpdated(devices);
+        else
+            emit cloudError(err);
+    });
+    fetchCommandLog([this](bool ok, const QList<Command>& commands, const QString& err) {
+        if (ok)
+            emit commandLogUpdated(commands);
+        else
+            emit cloudError(err);
+    });
+}
+
+Agent::~Agent() = default;
+
+QJsonObject Agent::heartbeatExtra() const
+{
+    QJsonObject o;
+    o.insert(QStringLiteral("task_guard"), m_taskGuard && m_taskGuard->isEnabled());
+    o.insert(QStringLiteral("locked"), m_lock && m_lock->isLocked());
+    o.insert(QStringLiteral("web_block_count"),
+             m_webBlocker ? m_webBlocker->appliedCount() : 0);
+    o.insert(QStringLiteral("app_block_count"), m_appBlocker ? m_appBlocker->blockedCount() : 0);
+    return o;
+}
+
+void Agent::start()
+{
+    m_heartbeat->start();
+
+    // Ekran yayın sunucusu (canlı izleme) — her iki rolde de çalışır
+    {
+        QString vncError;
+        if (!m_streamer->start(&vncError))
+            qWarning() << "Ekran yayın sunucusu başlatılamadı:" << vncError;
+    }
+
+    if (m_cfg.isStudent()) {
+        // Öğrenci: görev koruması yapılandırmaya göre + komutlar + engeller
+        Platform::setTaskGuard(m_cfg.taskGuard);
+        m_commands->start();
+        m_webBlocker->start();
+        m_appBlocker->start();
+    } else {
+        m_teacherTimer.start();
+        QTimer::singleShot(0, this, &Agent::refreshTeacherData);
+    }
+}
+
+void Agent::fetchDevices(std::function<void(bool, const QList<Device>&, const QString&)> cb)
+{
+    QString path = QStringLiteral("devices?select=*&order=last_seen.desc&limit=500");
+    if (!m_cfg.kurumKodu.isEmpty())
+        path += QStringLiteral("&kurum_kodu=eq.%1").arg(m_cfg.kurumKodu);
+    m_api->get(path,
+               [cb](bool ok, const QJsonDocument& doc, const QString& err) {
+                   if (!ok) {
+                       cb(false, {}, err);
+                       return;
+                   }
+                   cb(true, Device::listFrom(doc), QString());
+               });
+}
+
+void Agent::fetchCommandLog(std::function<void(bool, const QList<Command>&, const QString&)> cb)
+{
+    QString path = QStringLiteral("commands?select=*&order=created_at.desc&limit=30");
+    if (!m_cfg.kurumKodu.isEmpty())
+        path += QStringLiteral("&kurum_kodu=eq.%1").arg(m_cfg.kurumKodu);
+    m_api->get(path,
+               [cb](bool ok, const QJsonDocument& doc, const QString& err) {
+                   if (!ok) {
+                       cb(false, {}, err);
+                       return;
+                   }
+                   cb(true, Command::listFrom(doc), QString());
+               });
+}
+
+void Agent::fetchBlocklist(const QString& kind,
+                           std::function<void(bool, const QList<BlockEntry>&, const QString&)> cb)
+{
+    QString path =
+        QStringLiteral("blocklist?kind=eq.%1&order=created_at.desc&limit=500").arg(kind);
+    if (!m_cfg.kurumKodu.isEmpty())
+        path += QStringLiteral("&kurum_kodu=eq.%1").arg(m_cfg.kurumKodu);
+    m_api->get(path, [cb](bool ok, const QJsonDocument& doc, const QString& err) {
+        if (!ok) {
+            cb(false, {}, err);
+            return;
+        }
+        cb(true, BlockEntry::listFrom(doc), QString());
+    });
+}
+
+void Agent::sendCommand(const QString& targetDeviceId, const QString& type,
+                        const QJsonObject& payload, const SupabaseClient::Callback& cb)
+{
+    QJsonObject cmd;
+    cmd.insert(QStringLiteral("type"), type);
+    cmd.insert(QStringLiteral("payload"), payload);
+    if (!targetDeviceId.isEmpty())
+        cmd.insert(QStringLiteral("device_id"), targetDeviceId);
+    if (!m_cfg.deviceId.isEmpty())
+        cmd.insert(QStringLiteral("created_by"), m_cfg.deviceId);
+    if (!m_cfg.kurumKodu.isEmpty())
+        cmd.insert(QStringLiteral("kurum_kodu"), m_cfg.kurumKodu);
+    m_api->post(QStringLiteral("commands"), QJsonDocument(cmd), cb);
+}
+
+void Agent::addBlockEntry(const QString& kind, const QString& value,
+                          const SupabaseClient::Callback& cb)
+{
+    QJsonObject row;
+    row.insert(QStringLiteral("kind"), kind);
+    row.insert(QStringLiteral("value"), value.trimmed().toLower());
+    row.insert(QStringLiteral("enabled"), true);
+    if (!m_cfg.deviceId.isEmpty())
+        row.insert(QStringLiteral("created_by"), m_cfg.deviceId);
+    if (!m_cfg.kurumKodu.isEmpty())
+        row.insert(QStringLiteral("kurum_kodu"), m_cfg.kurumKodu);
+    m_api->post(QStringLiteral("blocklist"), QJsonDocument(row), cb);
+}
+
+void Agent::removeBlockEntry(const QString& id, const SupabaseClient::Callback& cb)
+{
+    m_api->del(QStringLiteral("blocklist?id=eq.%1").arg(id), cb);
+}
+
+void Agent::sendFile(const QString& filePath, const QString& targetDeviceId,
+                     const SupabaseClient::Callback& cb)
+{
+    m_fileShare->sendFile(filePath, targetDeviceId, cb);
+}
+
+void Agent::reloadTargets(const QString& targetDeviceId)
+{
+    sendCommand(targetDeviceId, QStringLiteral("reload"), QJsonObject{},
+                [](bool ok, const QJsonDocument&, const QString& err) {
+                    if (!ok)
+                        qWarning() << "Yenileme komutu gönderilemedi:" << err;
+                });
+}

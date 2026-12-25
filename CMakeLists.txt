@@ -107,4 +107,55 @@ if(UNIX AND NOT APPLE)
     endif()
 endif()
 
+# ============================================================
+# OptimusLock Yönetim — bütün programların ayarlarını yöneten
+# ana program (öğrenci/e-Okul aktarımı, nöbet, pano, ayarlar).
+# Supabase istemcisi ana hedefle paylaşılan tek kaynaktan gelir.
+# ============================================================
+set(YONETIM_SOURCES
+    yonetim/main.cpp
+    yonetim/AppConfig.h
+    yonetim/AppConfig.cpp
+    yonetim/YonetimWindow.h
+    yonetim/YonetimWindow.cpp
+    yonetim/OgrenciSayfasi.h
+    yonetim/OgrenciSayfasi.cpp
+    yonetim/NobetSayfasi.h
+    yonetim/NobetSayfasi.cpp
+    yonetim/PanoSayfasi.h
+    yonetim/PanoSayfasi.cpp
+    yonetim/AyarSayfasi.h
+    yonetim/AyarSayfasi.cpp
+    src/supabase/SupabaseClient.h
+    src/supabase/SupabaseClient.cpp
+)
+
+add_executable(OptimusLockYonetim WIN32 ${YONETIM_SOURCES})
+target_include_directories(OptimusLockYonetim PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/yonetim
+)
+target_link_libraries(OptimusLockYonetim PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
+
+# ============================================================
+# OptimusLock Dijital Pano — sınıf/ekran için tam ekran pano
+# (saat, ders programı, duyurular, yoklama özeti).
+# ============================================================
+set(PANO_SOURCES
+    pano/main.cpp
+    pano/AppConfig.h
+    pano/AppConfig.cpp
+    pano/PanoWindow.h
+    pano/PanoWindow.cpp
+    src/supabase/SupabaseClient.h
+    src/supabase/SupabaseClient.cpp
+)
+
+add_executable(OptimusLockPano WIN32 ${PANO_SOURCES})
+target_include_directories(OptimusLockPano PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/pano
+)
+target_link_libraries(OptimusLockPano PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
+
 install(TARGETS OptimusLock RUNTIME DESTINATION bin)

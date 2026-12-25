@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=OptimusLock Yönetim
+GenericName=School Management Console
+GenericName[tr]=Okul Yönetim Konsolu
+Comment=Öğrenci, veli kodu, nöbet ve pano duyurularını yönetin
+Comment[tr]=Öğrenci, veli kodu, nöbet ve pano duyurularını yönetin
+Keywords=management;school;duty;announcement;education;
+Keywords[tr]=yönetim;okul;nöbet;duyuru;e-okul;öğrenci;veli;
+Exec=OptimusLockYonetim
+Icon=OptimusLockYonetim
+Terminal=false
+Categories=Education;Office;Utility;
+StartupNotify=true
+StartupWMClass=OptimusLockYonetim

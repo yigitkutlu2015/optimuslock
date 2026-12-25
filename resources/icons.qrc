@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>optimuslock.ico</file>
+        <file>optimuslock.png</file>
+    </qresource>
+    <qresource prefix="/">
+        <file>texts/kvkk.txt</file>
+        <file>texts/privacy.txt</file>
+        <file>texts/terms.txt</file>
+    </qresource>
+</RCC>

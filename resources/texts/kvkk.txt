@@ -1,0 +1,30 @@
+OPTIMUSLOCK — KİŞİSEL VERİLERİN KORUNMASI KANUNU (KVKK) AYDINLATMA METNİ
+
+1. Veri Sorumlusu
+İşbu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, eğitim kurumunuz (bundan sonra "Kurum") tarafından OptimusLock adlı yazılımın kullanımı kapsamında işlenen kişisel verilerinize ilişkin olarak veri sorumlusu sıfatıyla tarafınıza sunulmaktadır.
+
+2. İşlenen Kişisel Verileriniz
+OptimusLock uygulaması kapsamında aşağıdaki kişisel verileriniz işlenmektedir:
+- Bilgisayar adı ve cihaz kimliği
+- Bilgisayarın IP adresi, işletim sistemi bilgisi ve uygulama sürümü
+- Son bağlantı (heartbeat) zamanı ve çevrimiçi/çevrimdışı durumu
+- Öğrenci/öğretmen rol bilgisi
+- Engellenen web siteleri ve uygulamalara ilişkin kullanım meta verileri
+- Öğretmen tarafından gönderilen dosya paylaşım kayıtları (dosya adı, gönderim zamanı)
+- Ekran kilidi durumu ve görev yöneticisi koruması durumu
+- Kurulum sırasında onayladığınız yasal metinlerin onay zamanı
+
+3. İşleme Amaçları ve Hukuki Sebep
+Kişisel verileriniz; sınıf içi bilgisayarların güvenliğinin sağlanması, eğitim-öğretim faaliyetlerinin yürütülmesi, yetkisiz program ve internet kullanımı ile mücadele, cihazların korunması ve eğitim ortamının güvenliğinin temini amaçlarıyla işlenmektedir. İşleme; KVKK m.5/2-e (hukuki yükümlülüğün yerine getirilmesi) ve m.5/2-f (meşru menfaat) ile öğrenciler adına eğitim kurumu tarafından açık rıza alınması gereken durumlarda KVKK m.5/1 uyarınca hukuka ve dürüstlük kuralına uygun olarak gerçekleştirilmektedir.
+
+4. Aktarım
+Kişisel verileriniz; bulut altyapısı hizmeti sunan Supabase (uluslararası bulut hizmeti sağlayıcısı) üzerinden, yalnızca yukarıda belirtilen amaçlarla sınırlı olarak barındırılmaktadır. KVKK m.9 kapsamında yurt dışına veri aktarımı gerektiren durumlarda Kurum tarafından uygun güvenlik tedbirleri alınmaktadır.
+
+5. Saklama Süresi
+Kişisel verileriniz, eğitim-öğretim yılı sonunu ve ilgili mevzuatta öngörülen saklama sürelerini geçmemek kaydıyla saklanır; süre sonunda silinir veya anonim hale getirilir.
+
+6. İlgili Kişi Hakları (KVKK m.11)
+Kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde/yurt dışında aktarıldığı üçüncü kişileri bilme, eksik/yanlış işlenmişse düzeltilmesini isteme, silinmesini/anonimleştirilmesini isteme, işleme sonucu aleyhinize bir sonucun ortaya çıkmasına itiraz etme ve hukuka aykırı işleme sebebiyle zararın giderilmesini talep etme haklarına sahipsiniz.
+
+7. Başvuru Yolu
+KVKK m.13 uyarınca taleplerinizi yazılı olarak veya Kurumun belirlediği elektronik başvuru kanalı üzerinden iletebilirsiniz. Başvurular en geç 30 gün içinde sonuçlandırılır.

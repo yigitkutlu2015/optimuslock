@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>OptimusLockYonetim.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+
+  <name>OptimusLock Yönetim</name>
+  <name xml:lang="tr">OptimusLock Yönetim</name>
+  <summary>Okul yönetim konsolu: öğrenci, nöbet ve pano duyuruları</summary>
+  <summary xml:lang="tr">Okul yönetim konsolu: öğrenci, nöbet ve pano duyuruları</summary>
+
+  <description>
+    <p>
+      OptimusLock Yönetim, OptimusLock ailesinin ana programıdır. BT sınıfı
+      öğrencilerini listelemek, düzenlemek, veli giriş kodu üretmek ve
+      e-Okul sınıf listesini yapıştırarak tek seferde aktarmak için kullanılır.
+    </p>
+    <p>
+      Öğretmen nöbet listesini sıralı tutar ve seçilen tarih için nöbet
+      görevlerini döngüsel olarak otomatik dağıtır. Dijital pano duyurularını
+      yazar; pano, veli ve diğer programlara ait ortak ayarları tek yerden
+      yönetir.
+    </p>
+  </description>
+
+  <url type="homepage">https://optimuslock.netlify.app/</url>
+  <url type="bugtracker">https://optimuslock.netlify.app/#sss</url>
+  <url type="help">https://optimuslock.netlify.app/#nasil</url>
+
+  <launchable type="desktop-id">OptimusLockYonetim.desktop</launchable>
+  <provides>
+    <binary>OptimusLockYonetim</binary>
+  </provides>
+
+  <categories>
+    <category>Education</category>
+    <category>Office</category>
+    <category>Utility</category>
+  </categories>
+
+  <keywords>
+    <keyword xml:lang="tr">yönetim</keyword>
+    <keyword xml:lang="tr">okul</keyword>
+    <keyword xml:lang="tr">nöbet</keyword>
+    <keyword xml:lang="tr">duyuru</keyword>
+    <keyword xml:lang="tr">e-okul</keyword>
+    <keyword>management</keyword>
+    <keyword>school</keyword>
+  </keywords>
+
+  <developer_name>OptimusLock Projesi</developer_name>
+  <developer_name xml:lang="tr">OptimusLock Projesi</developer_name>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="1.0.0" date="2026-12-25"/>
+  </releases>
+</component>

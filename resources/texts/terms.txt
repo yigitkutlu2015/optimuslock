@@ -1,0 +1,27 @@
+OPTIMUSLOCK — KULLANIM KOŞULLARI
+
+1. Kabul
+OptimusLock'u (bundan sonra "Uygulama") kullanarak işbu kullanım koşullarını kabul etmiş sayılırsınız. Kabul etmiyorsanız Uygulamayı kullanmamanız gerekir.
+
+2. Amaç ve Kapsam
+Uygulama; eğitim kurumu bünyesindeki bilgisayarların izlenmesi, güvenliğinin sağlanması, yetkisiz web sitesi ve uygulama kullanımının engellenmesi, görev yöneticisi gibi sistem araçlarının kısıtlanması, ekranların uzaktan kilitlenmesi ve dosya paylaşımı amacıyla geliştirilmiştir.
+
+3. Yetkili Kullanım
+- Öğrenci rolü: yalnızca kendisine atanan bilgisayar üzerinde Uygulamanın kısıtlamalarına uyar.
+- Öğretmen rolü: sınıf bilgisayarlarını izler ve yönetim komutları gönderir.
+- Uygulamanın yetkisiz kişilerce devre dışı bırakılması, engellerin aşılması veya başka amaçlarla kullanılması yasaktır.
+
+4. Yasaklı Davranışlar
+a) Uygulamanın veya kısıtlamalarının engellenmeye çalışılması,
+b) Başka kullanıcıların hesap/vitrin bilgilerinin izinsiz kullanımı,
+c) Uygulama üzerinden hukuka aykırı içerik paylaşılması,
+d) Kurumun bilgi sistemlerine zarar vermeye yönelik eylemler.
+
+5. Sorumluluk Sınırları
+Kurum, internet kesintileri, bulut hizmet sağlayıcısında oluşabilecek arızalar, mücbir sebepler veya yanlış yapılandırma kaynaklı geçici hizmet kesintilerinden kaynaklanan dolaylı zararlardan sorumlu tutulamaz. Uygulama, eğitim ortamının güvenliğini destekleyen bir araç olup kesin erişim engeli garantisi vermez (ör. bazı işletim sistemi ve oturum türlerinde teknik sınırlamalar bulunur).
+
+6. Güncelleme ve Değişiklik
+Kurum, koşulları mevzuata ve ihtiyaçlara göre güncelleyebilir. Güncel sürüm Uygulama içinde yayımlanır; kullanıma devam etmek güncel koşulları kabul anlamına gelir.
+
+7. Yürürlük
+İşbu koşullar, kurulum sihirbazında elektronik onay verildiği tarihte yürürlüğe girer.
