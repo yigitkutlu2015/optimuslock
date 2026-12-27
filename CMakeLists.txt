@@ -55,6 +55,8 @@ set(OL_SOURCES
     src/stream/ScreenReceiver.cpp
     src/ui/LockScreen.h
     src/ui/LockScreen.cpp
+    src/ui/ShareScreen.h
+    src/ui/ShareScreen.cpp
     src/ui/SetupWizard.h
     src/ui/SetupWizard.cpp
     src/ui/QrUtil.h

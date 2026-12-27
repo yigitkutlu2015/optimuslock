@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 
 #include "core/Agent.h"
+#include "platform/Platform.h"
 #include "stream/ScreenStreamer.h"
 #include "ui/BlockListDialog.h"
 #include "ui/DeviceCard.h"
@@ -1554,6 +1555,31 @@ QWidget* MainWindow::buildScreenPage()
     connect(ctrlBtn, &QPushButton::clicked, this, &MainWindow::openControl);
     connect(fileBtn, &QPushButton::clicked, this, &MainWindow::sendFileToTarget);
 
+    // Ekranı Paylaş: öğretmen ekranı tüm öğrencilere tam ekran gider
+    m_shareBtn = new QToolButton(page);
+    m_shareBtn->setText(QStringLiteral("Ekranı Paylaş"));
+    m_shareBtn->setCheckable(true);
+    m_shareBtn->setMinimumHeight(56);
+    m_shareBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_shareBtn->setStyleSheet(QStringLiteral(
+        "QToolButton{background:#1E293B;color:#F8FAFC;border:none;border-radius:10px;"
+        "font-size:15px;font-weight:bold;padding:10px 16px;}"
+        "QToolButton:checked{background:#DC2626;color:#FFFFFF;}"));
+    m_shareBtn->setToolTip(QStringLiteral(
+        "Öğretmen ekranını tüm öğrenci bilgisayarlarında tam ekran gösterir. "
+        "Öğrenciler bu ekranı klavyeyle kapatamaz; yalnızca bu düğme durdurur."));
+    v->addWidget(m_shareBtn);
+    connect(m_shareBtn, &QToolButton::clicked, this, &MainWindow::doScreenShare);
+
+    auto* shareNote = new QLabel(
+        QStringLiteral("Paylaşım sınıfa gider: öğrenciler öğretmen ekranını tam ekran, "
+                       "kapatılamaz biçimde görür (Esc, Alt+F4 vb. tuşlar çalışmaz). "
+                       "Sunucu tarafında 5901 portu (TCP) açık olmalıdır."),
+        page);
+    shareNote->setObjectName(QStringLiteral("SubtitleLabel"));
+    shareNote->setWordWrap(true);
+    v->addWidget(shareNote);
+
     auto* pathBox = groupBox(QStringLiteral("Yol / Adres Aç"), page);
     auto* pg = new QHBoxLayout(pathBox);
     m_pathEdit = lineEdit(QStringLiteral("C:\\Klasör  veya  https://site.com"), pathBox);
@@ -1592,6 +1618,57 @@ void MainWindow::doOpenPath()
     payload.insert(QStringLiteral("path"), path);
     sendToTarget(QStringLiteral("open_path"), payload,
                  QStringLiteral("Yol açma komutu gönderildi."));
+}
+
+void MainWindow::doScreenShare(bool on)
+{
+    // Paylaşım her zaman tüm sınıfa gider (hedef seçimi yok).
+    const auto setButtonState = [this](bool state) {
+        if (!m_shareBtn)
+            return;
+        m_updatingUi = true;
+        m_shareBtn->setChecked(state);
+        m_shareBtn->setText(state ? QStringLiteral("Ekranı Durdur")
+                                  : QStringLiteral("Ekranı Paylaş"));
+        m_updatingUi = false;
+    };
+
+    QJsonObject payload;
+    payload.insert(QStringLiteral("enabled"), on);
+    if (on) {
+        const QString ip = Platform::localIp();
+        if (ip.isEmpty()) {
+            setButtonState(false);
+            QMessageBox::warning(this, QStringLiteral("Ekranı Paylaş"),
+                                 QStringLiteral("Ağ IP adresi bulunamadı — "
+                                                "bilgisayar ağa bağlı olmayabilir."));
+            return;
+        }
+        payload.insert(QStringLiteral("teacher_ip"), ip);
+        payload.insert(QStringLiteral("teacher_id"), m_agent->config().deviceId);
+        payload.insert(QStringLiteral("port"), int(ScreenStreamer::kPort));
+    }
+
+    setButtonState(on);
+
+    m_agent->sendCommand(QString(), QStringLiteral("screen_share"), payload,
+                         [this, on, setButtonState](bool sent, const QJsonDocument&,
+                                                    const QString& err) {
+                             if (sent) {
+                                 m_statusLabel->setText(
+                                     on ? QStringLiteral("Ekran paylaşımı başladı — "
+                                                         "tüm bilgisayarlara gönderildi.")
+                                        : QStringLiteral("Ekran paylaşımı durduruldu."));
+                                 refreshNow();
+                             } else {
+                                 setButtonState(!on);
+                                 m_statusLabel->setText(
+                                     QStringLiteral("Komut gönderilemedi: %1").arg(err));
+                                 QMessageBox::warning(
+                                     this, QStringLiteral("Hata"),
+                                     QStringLiteral("Komut gönderilemedi:\n%1").arg(err));
+                             }
+                         });
 }
 
 // -------------------------------------------------------------- Kapatılan sayfası

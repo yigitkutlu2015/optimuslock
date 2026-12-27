@@ -75,6 +75,7 @@ private slots:
     // Ekran & Dosya sayfası
     void doScreenshot();
     void doOpenPath();
+    void doScreenShare(bool on);
 
 private:
     void buildUi();
@@ -146,4 +147,5 @@ private:
     QToolButton* m_muteBtn = nullptr;
     QToolButton* m_guardPageBtn = nullptr;
     QToolButton* m_autoStartBtn = nullptr;
+    QToolButton* m_shareBtn = nullptr;
 };

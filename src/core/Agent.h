@@ -15,6 +15,7 @@ class FileShareService;
 class HeartbeatService;
 class LockController;
 class ScreenStreamer;
+class ShareScreen;
 class TaskGuard;
 class WebBlocker;
 
@@ -76,6 +77,7 @@ private:
     FileShareService* m_fileShare = nullptr;
     LockController* m_lock = nullptr;
     ScreenStreamer* m_streamer = nullptr;
+    ShareScreen* m_share = nullptr;   // öğrenci: öğretmen ekranı paylaşım penceresi
     QTimer m_teacherTimer;
     bool m_fetching = false;
 };

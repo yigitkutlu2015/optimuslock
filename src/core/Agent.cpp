@@ -9,6 +9,7 @@
 #include "core/WebBlocker.h"
 #include "platform/Platform.h"
 #include "stream/ScreenStreamer.h"
+#include "ui/ShareScreen.h"
 
 #include <QDateTime>
 #include <QDebug>
@@ -188,6 +189,38 @@ Agent::Agent(const AppConfig& cfg, QObject* parent)
                     QString err;
                     return plat(Platform::createDesktopShortcut(&err), err);
                 }
+                if (c.type == QLatin1String("screen_share")) {
+                    const bool on = p.value(QLatin1String("enabled")).toBool(true);
+                    if (on) {
+                        const QString ip =
+                            p.value(QLatin1String("teacher_ip")).toString().trimmed();
+                        if (ip.isEmpty())
+                            return QStringLiteral("Öğretmen IP adresi komutta yok.");
+                        if (!m_share) {
+                            const quint16 port = static_cast<quint16>(
+                                p.value(QLatin1String("port")).toInt(ScreenStreamer::kPort));
+                            m_share = new ShareScreen(
+                                ip, p.value(QLatin1String("teacher_id")).toString(), port);
+                            m_share->present();
+                            // Kilit ekranındaki gibi: kısayollar, görev yöneticisi ve
+                            // sistem komutları paylaşım süresince devre dışı
+                            Platform::setPowerInhibit(true);
+                            Platform::setLockdownPolicies(true);
+                            Platform::setTaskGuard(true);
+                            qInfo() << "Ekran paylaşımı açıldı:" << ip;
+                        } else {
+                            m_share->present();
+                        }
+                    } else if (m_share) {
+                        delete m_share;
+                        m_share = nullptr;
+                        Platform::setPowerInhibit(false);
+                        Platform::setLockdownPolicies(false);
+                        Platform::setTaskGuard(m_taskGuard->isEnabled());
+                        qInfo() << "Ekran paylaşımı kapatıldı.";
+                    }
+                    return {};
+                }
 
                 return QStringLiteral("Bilinmeyen komut: %1").arg(c.type);
             },
@@ -221,7 +254,11 @@ void Agent::refreshTeacherData()
     });
 }
 
-Agent::~Agent() = default;
+Agent::~Agent()
+{
+    delete m_share;
+    m_share = nullptr;
+}
 
 QJsonObject Agent::heartbeatExtra() const
 {

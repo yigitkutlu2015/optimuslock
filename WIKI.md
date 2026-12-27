@@ -176,6 +176,7 @@ paketlerle aynı klasöre (`dist-deploy/`) kopyalanıp Netlify'a yayımlanır.
 | Nöbet dağıtımı öğretmen atlamıyor | Öğretmenin **aktif** ve o gün zaten görevli olmaması gerekir; `nobet.gunluk` değerini kontrol edin |
 | APT 404 veriyor | Kaynak satırında `.../apt pardus main` kullanın (eski `./` düzeni kaldırıldı) |
 | Windows'ta canlı ekran gelmiyor | Güvenlik duvarında 5901 TCP portuna izin verin |
+| Ekranı Paylaş'da öğrenci "Öğretmen ekranı bekleniyor" görüyor | Öğretmen bilgisayarının IP'si (cihaz listesinde) öğrencilerden erişilebilir olmalı; öğretmen ve öğrenci makinelerinin güvenlik duvarında 5901 TCP açık olmalı. Pencere klavyeyle kapatılamaz — öğretmen panelindeki **Ekranı Durdur** düğmesiyle kapanır |
 | Veli/Mobil uygulamada `SocketFailed host lookup … errno = 7` | Eski APK'larda `INTERNET` izni yoktu; `AndroidManifest.xml`'e izin eklenip APK'lar yeniden derlendi. Güncel APK'yı (Veli `6fcabd36…`, Mobil `35f9abff…`) kurun |
 
 ## 8. İlgili bağlantılar

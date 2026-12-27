@@ -141,6 +141,7 @@ struct Command {
         if (type == QLatin1String("kill_task")) return QStringLiteral("Görevi sonlandır");
         if (type == QLatin1String("autostart")) return QStringLiteral("Otomatik başlatma");
         if (type == QLatin1String("desktop_shortcut")) return QStringLiteral("Masaüstü kısayolu");
+        if (type == QLatin1String("screen_share")) return QStringLiteral("Ekranı paylaş");
         return type;
     }
 
