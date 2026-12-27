@@ -9,6 +9,7 @@
 #include "ui/SettingsDialog.h"
 
 #include <QAction>
+#include <QButtonGroup>
 #include <QFileDialog>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -20,6 +21,7 @@
 #include <QMessageBox>
 #include <QPixmap>
 #include <QProgressDialog>
+#include <QPushButton>
 #include <QResizeEvent>
 #include <QScrollArea>
 #include <QSet>
@@ -27,6 +29,7 @@
 #include <QStackedWidget>
 #include <QStyle>
 #include <QTableWidget>
+#include <QTextEdit>
 #include <QToolBar>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -46,6 +49,14 @@ MainWindow::MainWindow(Agent* agent, QWidget* parent)
     connect(m_agent, &Agent::cloudError, this, [this](const QString& err) {
         m_statusLabel->setText(QStringLiteral("Bağlantı hatası: %1").arg(err));
     });
+    connect(m_agent, &Agent::connectionChanged, this, [this](bool ok) {
+        if (!m_connLabel)
+            return;
+        m_connLabel->setText(ok ? QStringLiteral("● Bağlı")
+                                : QStringLiteral("● Çevrimdışı"));
+        m_connLabel->setStyleSheet(ok ? QStringLiteral("color:#22C55E; font-size:12px;")
+                                      : QStringLiteral("color:#EF4444; font-size:12px;"));
+    });
     connect(m_agent, &Agent::notification, this,
             [this](const QString&, const QString& msg) { m_statusLabel->setText(msg); });
 
@@ -54,8 +65,25 @@ MainWindow::MainWindow(Agent* agent, QWidget* parent)
 
 void MainWindow::buildUi()
 {
-    auto* root = new QVBoxLayout(this);
-    root->setContentsMargins(12, 12, 12, 12);
+    // Ana düzen: solda gezinme menüsü, sağda sayfalar, altta durum çubuğu
+    auto* outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    outer->setSpacing(0);
+
+    auto* body = new QHBoxLayout;
+    body->setContentsMargins(0, 0, 0, 0);
+    body->setSpacing(0);
+    outer->addLayout(body, 1);
+
+    buildSidebar(body);
+
+    m_pages = new QStackedWidget(this);
+    body->addWidget(m_pages, 1);
+
+    // --- Sayfa 0: Cihazlar (izleme + komut günlüğü) ---
+    auto* home = new QWidget(this);
+    auto* root = new QVBoxLayout(home);
+    root->setContentsMargins(14, 12, 14, 10);
     root->setSpacing(8);
 
     // Üst başlık
@@ -110,11 +138,21 @@ void MainWindow::buildUi()
     splitter->setStretchFactor(0, 1);
     root->addWidget(splitter, 1);
 
-    // Alt durum çubuğu (Veyon tarzı)
+    m_pages->addWidget(home);
+
+    // --- Diğer sayfalar ---
+    m_pages->addWidget(buildPowerPage());
+    m_pages->addWidget(buildSoundPage());
+    m_pages->addWidget(buildGuardPage());
+    m_pages->addWidget(buildScreenPage());
+    m_pages->addWidget(buildLogPage());
+
+    // Alt durum çubuğu (tüm sayfalarda görünür)
     auto* statusRow = new QHBoxLayout;
+    statusRow->setContentsMargins(14, 4, 14, 8);
     m_statusLabel = new QLabel(QStringLiteral("Hazır."), this);
     statusRow->addWidget(m_statusLabel, 1);
-    root->addLayout(statusRow);
+    outer->addLayout(statusRow);
 
     connect(m_deviceTable, &QTableWidget::itemSelectionChanged, this,
             &MainWindow::onSelectionChanged);
@@ -184,6 +222,8 @@ void MainWindow::buildToolbar(QVBoxLayout* root)
     connect(m_guardAction, &QAction::toggled, this, [this](bool on) {
         if (m_updatingUi)
             return;
+        if (m_guardPageBtn)
+            m_guardPageBtn->setChecked(on);
         QJsonObject payload;
         payload.insert(QStringLiteral("enabled"), on);
         sendToTarget(QStringLiteral("taskguard"), payload,
@@ -575,6 +615,12 @@ void MainWindow::onSelectionChanged()
     }
     m_updatingUi = false;
     syncCardSelection(selectedId);
+
+    if (m_guardPageBtn)
+        m_guardPageBtn->setChecked(m_guardAction && m_guardAction->isChecked());
+    const QString targetText = currentTargetText();
+    for (QLabel* l : m_targetLabels)
+        l->setText(targetText);
 }
 
 void MainWindow::openLiveView()
@@ -731,13 +777,21 @@ void MainWindow::onDevicesUpdated(const QList<Device>& devices)
 
 void MainWindow::onCommandLogUpdated(const QList<Command>& commands)
 {
-    m_logTable->setRowCount(0);
-    m_logTable->setRowCount(commands.size());
+    fillLogTable(m_logTable, commands);
+    fillLogTable(m_allLogTable, commands);
+}
+
+void MainWindow::fillLogTable(QTableWidget* table, const QList<Command>& commands)
+{
+    if (!table)
+        return;
+    table->setRowCount(0);
+    table->setRowCount(commands.size());
     for (int i = 0; i < commands.size(); ++i) {
         const Command& c = commands.at(i);
         auto makeItem = [](const QString& text) { return new QTableWidgetItem(text); };
 
-        m_logTable->setItem(
+        table->setItem(
             i, 0,
             makeItem(c.createdAt.isValid()
                          ? c.createdAt.toLocalTime().toString(QStringLiteral("dd.MM hh:mm:ss"))
@@ -753,8 +807,8 @@ void MainWindow::onCommandLogUpdated(const QList<Command>& commands)
                 }
             }
         }
-        m_logTable->setItem(i, 1, makeItem(target));
-        m_logTable->setItem(i, 2, makeItem(c.typeTr()));
+        table->setItem(i, 1, makeItem(target));
+        table->setItem(i, 2, makeItem(c.typeTr()));
 
         QTableWidgetItem* statusItem = makeItem(c.statusTr());
         const QColor color =
@@ -763,7 +817,823 @@ void MainWindow::onCommandLogUpdated(const QList<Command>& commands)
                 : (c.status == QLatin1String("failed") ? QColor(QStringLiteral("#dc2626"))
                                                        : QColor(QStringLiteral("#d97706")));
         statusItem->setForeground(QBrush(color));
-        m_logTable->setItem(i, 3, statusItem);
-        m_logTable->setItem(i, 4, makeItem(c.error));
+        table->setItem(i, 3, statusItem);
+        table->setItem(i, 4, makeItem(c.error));
     }
+}
+
+// -------------------------------------------------------------------- yardımcı
+
+namespace {
+
+QLabel* pageTitle(const QString& text, QWidget* parent)
+{
+    auto* l = new QLabel(text, parent);
+    QFont f = l->font();
+    f.setPointSize(f.pointSize() + 7);
+    f.setBold(true);
+    l->setFont(f);
+    l->setStyleSheet(QStringLiteral("color:#0F172A;"));
+    return l;
+}
+
+QPushButton* bigButton(const QString& text, const QString& bg, QWidget* parent)
+{
+    auto* b = new QPushButton(text, parent);
+    b->setMinimumHeight(56);
+    b->setStyleSheet(QStringLiteral(
+                         "QPushButton{background:%1;color:#FFFFFF;border:none;"
+                         "border-radius:10px;font-size:15px;font-weight:bold;"
+                         "padding:10px 20px;}"
+                         "QPushButton:pressed{background:#0F172A;}"
+                         "QPushButton:disabled{background:#94A3B8;}")
+                         .arg(bg));
+    return b;
+}
+
+QPushButton* smallButton(const QString& text, QWidget* parent)
+{
+    auto* b = new QPushButton(text, parent);
+    b->setMinimumHeight(40);
+    b->setStyleSheet(QStringLiteral(
+        "QPushButton{background:#1E293B;color:#F8FAFC;border:none;border-radius:8px;"
+        "font-size:13px;font-weight:bold;padding:6px 14px;}"
+        "QPushButton:pressed{background:#0F172A;}"));
+    return b;
+}
+
+QGroupBox* groupBox(const QString& title, QWidget* parent)
+{
+    auto* g = new QGroupBox(title, parent);
+    g->setStyleSheet(QStringLiteral(
+        "QGroupBox{font-weight:bold;color:#0F172A;border:1px solid #E2E8F0;"
+        "border-radius:10px;margin-top:12px;padding-top:14px;}"
+        "QGroupBox::title{subcontrol-origin:margin;left:12px;padding:0 6px;}"));
+    return g;
+}
+
+QLineEdit* lineEdit(const QString& placeholder, QWidget* parent)
+{
+    auto* e = new QLineEdit(parent);
+    e->setPlaceholderText(placeholder);
+    e->setMinimumHeight(40);
+    e->setStyleSheet(QStringLiteral(
+        "QLineEdit{border:1px solid #CBD5E1;border-radius:8px;padding:6px 10px;"
+        "font-size:13px;background:#FFFFFF;}"));
+    return e;
+}
+
+} // namespace
+
+// ----------------------------------------------------------------- sol menü
+
+void MainWindow::buildSidebar(QHBoxLayout* body)
+{
+    auto* side = new QWidget(this);
+    side->setObjectName(QStringLiteral("Sidebar"));
+    side->setFixedWidth(208);
+    side->setStyleSheet(QStringLiteral(
+        "QWidget#Sidebar{background:#0F172A;}"
+        "QToolButton{color:#CBD5E1;background:transparent;border:none;border-radius:8px;"
+        "padding:9px 10px;text-align:left;font-size:13px;}"
+        "QToolButton:hover{background:#1E293B;color:#F8FAFC;}"
+        "QToolButton:checked{background:#2563EB;color:#FFFFFF;font-weight:bold;}"
+        "QLabel#SideTitle{color:#F8FAFC;}"
+        "QLabel#SideHint{color:#64748B;font-size:11px;}"));
+
+    auto* lay = new QVBoxLayout(side);
+    lay->setContentsMargins(10, 14, 10, 12);
+    lay->setSpacing(4);
+
+    auto* brand = new QHBoxLayout;
+    auto* icon = new QLabel(side);
+    const QPixmap px(QStringLiteral(":/icons/optimuslock.png"));
+    if (!px.isNull())
+        icon->setPixmap(px.scaled(28, 28, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    auto* name = new QLabel(QStringLiteral("OptimusLock"), side);
+    name->setObjectName(QStringLiteral("SideTitle"));
+    QFont f = name->font();
+    f.setBold(true);
+    f.setPointSize(f.pointSize() + 1);
+    name->setFont(f);
+    brand->addWidget(icon);
+    brand->addWidget(name);
+    brand->addStretch(1);
+    lay->addLayout(brand);
+
+    auto* role = new QLabel(QStringLiteral("Öğretmen paneli"), side);
+    role->setObjectName(QStringLiteral("SideHint"));
+    lay->addWidget(role);
+    lay->addSpacing(8);
+
+    auto* group = new QButtonGroup(side);
+    group->setExclusive(true);
+
+    auto addNav = [this, side, lay, group](const QString& text, QStyle::StandardPixmap ico,
+                                           int page) {
+        auto* btn = new QToolButton(side);
+        btn->setText(text);
+        btn->setIcon(style()->standardIcon(ico));
+        btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        btn->setCheckable(true);
+        btn->setAutoRaise(true);
+        btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        btn->setCursor(Qt::PointingHandCursor);
+        group->addButton(btn);
+        lay->addWidget(btn);
+        connect(btn, &QToolButton::clicked, this, [this, page] { showPage(page); });
+        m_navButtons.insert(page, btn);
+    };
+
+    addNav(QStringLiteral("Cihazlar"), QStyle::SP_ComputerIcon, 0);
+    addNav(QStringLiteral("Uzaktan Kapat"), QStyle::SP_DialogCancelButton, 1);
+    addNav(QStringLiteral("Ses && Mesaj"), QStyle::SP_MediaVolume, 2);
+    addNav(QStringLiteral("Engeller && Görevler"), QStyle::SP_VistaShield, 3);
+    addNav(QStringLiteral("Ekran && Dosya"), QStyle::SP_DesktopIcon, 4);
+    addNav(QStringLiteral("Kapatılan"), QStyle::SP_FileDialogListView, 5);
+
+    lay->addStretch(1);
+
+    auto addFlatNav = [this, side, lay](const QString& text, QStyle::StandardPixmap ico) {
+        auto* btn = new QToolButton(side);
+        btn->setText(text);
+        btn->setIcon(style()->standardIcon(ico));
+        btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        btn->setAutoRaise(true);
+        btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        btn->setCursor(Qt::PointingHandCursor);
+        btn->setStyleSheet(QStringLiteral("color:#94A3B8;"));
+        lay->addWidget(btn);
+        return btn;
+    };
+
+    auto* settingsBtn = addFlatNav(QStringLiteral("Ayarlar"), QStyle::SP_FileDialogDetailedView);
+    connect(settingsBtn, &QToolButton::clicked, this, [this] {
+        SettingsDialog dlg(m_agent, this);
+        dlg.exec();
+    });
+
+    auto* aboutBtn = addFlatNav(QStringLiteral("Hakkında"), QStyle::SP_DialogHelpButton);
+    connect(aboutBtn, &QToolButton::clicked, this, &MainWindow::showAbout);
+
+    lay->addSpacing(6);
+    m_connLabel = new QLabel(QStringLiteral("● Bağlı"), side);
+    m_connLabel->setStyleSheet(QStringLiteral("color:#22C55E; font-size:12px;"));
+    lay->addWidget(m_connLabel);
+
+    body->addWidget(side);
+}
+
+void MainWindow::showPage(int index)
+{
+    if (!m_pages)
+        return;
+    m_pages->setCurrentIndex(index);
+    if (QToolButton* btn = m_navButtons.value(index, nullptr))
+        btn->setChecked(true);
+    if (index == 0)
+        relayoutCards();
+}
+
+void MainWindow::showAbout()
+{
+    QMessageBox::about(
+        this, QStringLiteral("Hakkında — OptimusLock"),
+        QStringLiteral("<b>OptimusLock 1.0.0</b><br>"
+                       "Sınıf bilgisayarları için izleme, kilitleme, "
+                       "engelleme ve dosya paylaşımı.<br><br>"
+                       "Windows ve Pardus (Debian) için.<br>"
+                       "<a href=\"https://optimuslock.netlify.app/\">"
+                       "optimuslock.netlify.app</a>"));
+}
+
+QLabel* MainWindow::makeTargetLabel()
+{
+    auto* l = new QLabel(this);
+    l->setObjectName(QStringLiteral("SummaryLabel"));
+    l->setWordWrap(true);
+    l->setText(currentTargetText());
+    m_targetLabels.append(l);
+    return l;
+}
+
+QString MainWindow::currentTargetText() const
+{
+    const auto items = m_deviceTable ? m_deviceTable->selectedItems() : QList<QTableWidgetItem*>();
+    if (!items.isEmpty()) {
+        const int row = items.first()->row();
+        if (row >= 0 && row < m_devices.size())
+            return QStringLiteral("Hedef: %1  (değiştirmek için Cihazlar sayfasından seçin)")
+                .arg(m_devices.at(row).name);
+    }
+    return QStringLiteral("Hedef: seçim yok → komut tüm bilgisayarlara gider");
+}
+
+bool MainWindow::askTarget(const QString& islem, QString* target)
+{
+    bool ok = false;
+    const QString t = resolveTarget(&ok);
+    if (!ok)
+        return false;
+
+    QString hedef = QStringLiteral("Tüm bilgisayarlar");
+    for (const Device& d : m_devices) {
+        if (d.id == t) {
+            hedef = d.name;
+            break;
+        }
+    }
+    const QString msg =
+        QStringLiteral("İşlem: %1\nHedef: %2\n\nGönderilsin mi?").arg(islem, hedef);
+    if (QMessageBox::question(this, islem, msg, QMessageBox::Yes | QMessageBox::No,
+                              QMessageBox::No)
+        != QMessageBox::Yes)
+        return false;
+    *target = t;
+    return true;
+}
+
+// ------------------------------------------------------- Uzaktan Kapat sayfası
+
+QWidget* MainWindow::buildPowerPage()
+{
+    auto* page = new QWidget(this);
+    auto* v = new QVBoxLayout(page);
+    v->setContentsMargins(26, 20, 26, 16);
+    v->setSpacing(12);
+
+    v->addWidget(pageTitle(QStringLiteral("Uzaktan Kapat"), page));
+
+    auto* sub = new QLabel(
+        QStringLiteral("Seçili bilgisayarı kapatın, yeniden başlatın ya da oturumunu "
+                       "kapatın. Seçim yoksa komut sınıftaki tüm bilgisayarlara gider."),
+        page);
+    sub->setObjectName(QStringLiteral("SubtitleLabel"));
+    sub->setWordWrap(true);
+    v->addWidget(sub);
+
+    v->addWidget(makeTargetLabel());
+
+    auto* grid = new QGridLayout;
+    grid->setHorizontalSpacing(12);
+    grid->setVerticalSpacing(12);
+
+    auto* shutBtn = bigButton(QStringLiteral("Kapat"), QStringLiteral("#DC2626"), page);
+    shutBtn->setToolTip(QStringLiteral("Seçili bilgisayarı 5 saniye içinde kapatır."));
+    auto* restartBtn =
+        bigButton(QStringLiteral("Yeniden Başlat"), QStringLiteral("#F59E0B"), page);
+    restartBtn->setToolTip(QStringLiteral("Seçili bilgisayarı yeniden başlatır."));
+    auto* logoffBtn =
+        bigButton(QStringLiteral("Oturumu Kapat"), QStringLiteral("#2563EB"), page);
+    logoffBtn->setToolTip(QStringLiteral("Seçili bilgisayardaki kullanıcı oturumunu kapatır."));
+
+    grid->addWidget(shutBtn, 0, 0);
+    grid->addWidget(restartBtn, 0, 1);
+    grid->addWidget(logoffBtn, 0, 2);
+    v->addLayout(grid);
+
+    connect(shutBtn, &QPushButton::clicked, this, &MainWindow::doShutdown);
+    connect(restartBtn, &QPushButton::clicked, this, &MainWindow::doRestart);
+    connect(logoffBtn, &QPushButton::clicked, this, &MainWindow::doLogoff);
+
+    auto* note = new QLabel(
+        QStringLiteral("Komutlar, hedef bilgisayarın OptimusLock uygulaması tarafından "
+                       "birkaç saniye içinde uygulanır. Sonucu \"Kapatılan\" sayfasından "
+                       "izleyebilirsiniz."),
+        page);
+    note->setObjectName(QStringLiteral("SubtitleLabel"));
+    note->setWordWrap(true);
+    v->addWidget(note);
+    v->addStretch(1);
+    return page;
+}
+
+void MainWindow::doShutdown()
+{
+    QString target;
+    if (!askTarget(QStringLiteral("Bilgisayarı Kapat"), &target))
+        return;
+    sendCommandTo(target, QStringLiteral("shutdown"), QJsonObject{},
+                  QStringLiteral("Kapatma komutu gönderildi (5 sn içinde kapanır)."));
+}
+
+void MainWindow::doRestart()
+{
+    QString target;
+    if (!askTarget(QStringLiteral("Bilgisayarı Yeniden Başlat"), &target))
+        return;
+    sendCommandTo(target, QStringLiteral("restart"), QJsonObject{},
+                  QStringLiteral("Yeniden başlatma komutu gönderildi."));
+}
+
+void MainWindow::doLogoff()
+{
+    QString target;
+    if (!askTarget(QStringLiteral("Oturumu Kapat"), &target))
+        return;
+    sendCommandTo(target, QStringLiteral("logoff"), QJsonObject{},
+                  QStringLiteral("Oturum kapatma komutu gönderildi."));
+}
+
+// --------------------------------------------------------- Ses & Mesaj sayfası
+
+QWidget* MainWindow::buildSoundPage()
+{
+    auto* page = new QWidget(this);
+    auto* v = new QVBoxLayout(page);
+    v->setContentsMargins(26, 20, 26, 16);
+    v->setSpacing(12);
+
+    v->addWidget(pageTitle(QStringLiteral("Ses & Mesaj"), page));
+
+    auto* sub = new QLabel(
+        QStringLiteral("Seçili bilgisayarın sesini ayarlayın veya öğrenci ekranına "
+                       "mesaj gönderin."),
+        page);
+    sub->setObjectName(QStringLiteral("SubtitleLabel"));
+    sub->setWordWrap(true);
+    v->addWidget(sub);
+
+    v->addWidget(makeTargetLabel());
+
+    auto* sesBox = groupBox(QStringLiteral("Ses"), page);
+    auto* sg = new QHBoxLayout(sesBox);
+    sg->setSpacing(10);
+
+    auto* downBtn = new QPushButton(QStringLiteral("Sesi Kıs"), sesBox);
+    auto* upBtn = new QPushButton(QStringLiteral("Sesi Aç"), sesBox);
+    for (QPushButton* b : {downBtn, upBtn}) {
+        b->setMinimumHeight(52);
+        b->setStyleSheet(QStringLiteral(
+            "QPushButton{background:#2563EB;color:#FFFFFF;border:none;border-radius:10px;"
+            "font-size:15px;font-weight:bold;padding:8px 18px;}"
+            "QPushButton:pressed{background:#0F172A;}"));
+    }
+
+    m_muteBtn = new QToolButton(sesBox);
+    m_muteBtn->setText(QStringLiteral("Sesi Kes / Aç"));
+    m_muteBtn->setCheckable(true);
+    m_muteBtn->setMinimumHeight(52);
+    m_muteBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_muteBtn->setStyleSheet(QStringLiteral(
+        "QToolButton{background:#7C3AED;color:#FFFFFF;border:none;border-radius:10px;"
+        "font-size:15px;font-weight:bold;padding:8px 18px;}"
+        "QToolButton:checked{background:#DC2626;}"));
+
+    sg->addWidget(downBtn);
+    sg->addWidget(upBtn);
+    sg->addWidget(m_muteBtn);
+    v->addWidget(sesBox);
+
+    connect(downBtn, &QPushButton::clicked, this, &MainWindow::doVolumeDown);
+    connect(upBtn, &QPushButton::clicked, this, &MainWindow::doVolumeUp);
+    connect(m_muteBtn, &QToolButton::clicked, this, &MainWindow::doToggleMute);
+
+    auto* msgBox = groupBox(QStringLiteral("Ekrana Mesaj"), page);
+    auto* mg = new QVBoxLayout(msgBox);
+    mg->setSpacing(8);
+
+    m_msgEdit = new QTextEdit(msgBox);
+    m_msgEdit->setPlaceholderText(
+        QStringLiteral("Öğrencilere gösterilecek mesajı yazın..."));
+    m_msgEdit->setMaximumHeight(130);
+    m_msgEdit->setStyleSheet(QStringLiteral(
+        "QTextEdit{border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;"
+        "font-size:14px;background:#FFFFFF;}"));
+    mg->addWidget(m_msgEdit);
+
+    auto* sendRow = new QHBoxLayout;
+    auto* sendBtn = new QPushButton(QStringLiteral("Mesajı Gönder"), msgBox);
+    sendBtn->setMinimumHeight(46);
+    sendBtn->setStyleSheet(QStringLiteral(
+        "QPushButton{background:#059669;color:#FFFFFF;border:none;border-radius:10px;"
+        "font-size:15px;font-weight:bold;padding:8px 20px;}"
+        "QPushButton:pressed{background:#0F172A;}"));
+    sendRow->addWidget(sendBtn);
+    sendRow->addStretch(1);
+    mg->addLayout(sendRow);
+    v->addWidget(msgBox);
+
+    connect(sendBtn, &QPushButton::clicked, this, &MainWindow::doSendMessage);
+
+    auto* note = new QLabel(
+        QStringLiteral("Mesaj, hedef bilgisayarın ekranında bildirim olarak görünür."),
+        page);
+    note->setObjectName(QStringLiteral("SubtitleLabel"));
+    v->addWidget(note);
+    v->addStretch(1);
+    return page;
+}
+
+void MainWindow::doVolumeUp()
+{
+    sendToTarget(QStringLiteral("volume_up"), QJsonObject{},
+                 QStringLiteral("Ses açma komutu gönderildi."));
+}
+
+void MainWindow::doVolumeDown()
+{
+    sendToTarget(QStringLiteral("volume_down"), QJsonObject{},
+                 QStringLiteral("Sesi kısma komutu gönderildi."));
+}
+
+void MainWindow::doToggleMute()
+{
+    QJsonObject payload;
+    payload.insert(QStringLiteral("enabled"),
+                   m_muteBtn && m_muteBtn->isChecked());
+    sendToTarget(QStringLiteral("mute"), payload,
+                 m_muteBtn && m_muteBtn->isChecked()
+                     ? QStringLiteral("Ses kesme komutu gönderildi.")
+                     : QStringLiteral("Sesi açma komutu gönderildi."));
+}
+
+void MainWindow::doSendMessage()
+{
+    const QString text = m_msgEdit ? m_msgEdit->toPlainText().trimmed() : QString();
+    if (text.isEmpty()) {
+        QMessageBox::information(this, QStringLiteral("Mesaj"),
+                                 QStringLiteral("Önce bir mesaj yazın."));
+        return;
+    }
+    QJsonObject payload;
+    payload.insert(QStringLiteral("title"), QStringLiteral("Öğretmen Mesajı"));
+    payload.insert(QStringLiteral("message"), text);
+    sendToTarget(QStringLiteral("message"), payload,
+                 QStringLiteral("Mesaj gönderildi."));
+}
+
+// -------------------------------------------------- Engeller & Görevler sayfası
+
+QWidget* MainWindow::buildGuardPage()
+{
+    auto* page = new QWidget(this);
+    auto* v = new QVBoxLayout(page);
+    v->setContentsMargins(26, 20, 26, 16);
+    v->setSpacing(12);
+
+    v->addWidget(pageTitle(QStringLiteral("Engeller & Görevler"), page));
+
+    auto* sub = new QLabel(
+        QStringLiteral("Siteleri ve uygulamaları engelleyin, çalışan görevleri sonlandırın, "
+                       "sistem korumalarını açıp kapatın."),
+        page);
+    sub->setObjectName(QStringLiteral("SubtitleLabel"));
+    sub->setWordWrap(true);
+    v->addWidget(sub);
+
+    v->addWidget(makeTargetLabel());
+
+    // Web engelleme
+    auto* webBox = groupBox(QStringLiteral("Web Sitesi Engelleme"), page);
+    auto* wg = new QHBoxLayout(webBox);
+    m_webEdit = lineEdit(QStringLiteral("ornek.com"), webBox);
+    auto* webAddBtn = smallButton(QStringLiteral("Engelle"), webBox);
+    auto* webDelBtn = smallButton(QStringLiteral("Engeli Kaldır…"), webBox);
+    wg->addWidget(m_webEdit, 1);
+    wg->addWidget(webAddBtn);
+    wg->addWidget(webDelBtn);
+    v->addWidget(webBox);
+    connect(webAddBtn, &QPushButton::clicked, this, &MainWindow::doWebBlock);
+    connect(webDelBtn, &QPushButton::clicked, this, &MainWindow::doWebUnblock);
+
+    // Uygulama engelleme
+    auto* appBox = groupBox(QStringLiteral("Uygulama Engelleme"), page);
+    auto* ag = new QHBoxLayout(appBox);
+    m_appEdit = lineEdit(QStringLiteral("oyun.exe"), appBox);
+    auto* appAddBtn = smallButton(QStringLiteral("Engelle"), appBox);
+    auto* appDelBtn = smallButton(QStringLiteral("Engeli Kaldır…"), appBox);
+    ag->addWidget(m_appEdit, 1);
+    ag->addWidget(appAddBtn);
+    ag->addWidget(appDelBtn);
+    v->addWidget(appBox);
+    connect(appAddBtn, &QPushButton::clicked, this, &MainWindow::doAppBlock);
+    connect(appDelBtn, &QPushButton::clicked, this, &MainWindow::doAppUnblock);
+
+    // Görevleri sonlandır
+    auto* taskBox = groupBox(QStringLiteral("Görevleri Sonlandır"), page);
+    auto* tg = new QHBoxLayout(taskBox);
+    m_taskEdit = lineEdit(QStringLiteral("proses adı (ör. game.exe)"), taskBox);
+    auto* killBtn = smallButton(QStringLiteral("Sonlandır"), taskBox);
+    tg->addWidget(m_taskEdit, 1);
+    tg->addWidget(killBtn);
+    v->addWidget(taskBox);
+    connect(killBtn, &QPushButton::clicked, this, &MainWindow::doKillTask);
+
+    // Sistem korumaları
+    auto* sysBox = groupBox(QStringLiteral("Sistem Koruma"), page);
+    auto* sg2 = new QHBoxLayout(sysBox);
+    sg2->setSpacing(10);
+
+    m_guardPageBtn = new QToolButton(sysBox);
+    m_guardPageBtn->setText(QStringLiteral("Görev Yöneticisi Engeli"));
+    m_guardPageBtn->setCheckable(true);
+    m_guardPageBtn->setMinimumHeight(48);
+    m_guardPageBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_guardPageBtn->setStyleSheet(QStringLiteral(
+        "QToolButton{background:#1E293B;color:#F8FAFC;border:none;border-radius:8px;"
+        "font-size:13px;font-weight:bold;padding:8px 14px;}"
+        "QToolButton:checked{background:#16A34A;color:#FFFFFF;}"));
+    m_guardPageBtn->setToolTip(
+        QStringLiteral("Açıkken öğrenciler Görev Yöneticisi'ni açamaz."));
+
+    m_autoStartBtn = new QToolButton(sysBox);
+    m_autoStartBtn->setText(QStringLiteral("Otomatik Başlatma"));
+    m_autoStartBtn->setCheckable(true);
+    m_autoStartBtn->setMinimumHeight(48);
+    m_autoStartBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_autoStartBtn->setStyleSheet(QStringLiteral(
+        "QToolButton{background:#1E293B;color:#F8FAFC;border:none;border-radius:8px;"
+        "font-size:13px;font-weight:bold;padding:8px 14px;}"
+        "QToolButton:checked{background:#16A34A;color:#FFFFFF;}"));
+    m_autoStartBtn->setToolTip(
+        QStringLiteral("Seçili bilgisayarda OptimusLock'un açılışta başlamasını sağlar."));
+
+    auto* shortcutBtn = smallButton(QStringLiteral("Masaüstü Kısayolu Oluştur"), sysBox);
+
+    sg2->addWidget(m_guardPageBtn);
+    sg2->addWidget(m_autoStartBtn);
+    sg2->addWidget(shortcutBtn);
+    sg2->addStretch(1);
+    v->addWidget(sysBox);
+
+    connect(m_guardPageBtn, &QToolButton::clicked, this, &MainWindow::doTaskGuard);
+    connect(m_autoStartBtn, &QToolButton::clicked, this, &MainWindow::doAutoStart);
+    connect(shortcutBtn, &QPushButton::clicked, this, &MainWindow::doDesktopShortcut);
+
+    auto* note = new QLabel(
+        QStringLiteral("Engel listeleri tüm sınıfa uygulanır; görev ve koruma komutları "
+                       "seçili bilgisayara (seçim yoksa hepsine) gider."),
+        page);
+    note->setObjectName(QStringLiteral("SubtitleLabel"));
+    note->setWordWrap(true);
+    v->addWidget(note);
+    v->addStretch(1);
+    return page;
+}
+
+void MainWindow::doWebBlock()
+{
+    const QString value = m_webEdit ? m_webEdit->text().trimmed() : QString();
+    if (value.isEmpty()) {
+        QMessageBox::information(this, QStringLiteral("Web Engelleme"),
+                                 QStringLiteral("Engellenecek site adını yazın "
+                                                "(örnek: ornek.com)."));
+        return;
+    }
+    m_agent->addBlockEntry(QStringLiteral("web"), value,
+                           [this, value](bool ok, const QJsonDocument&,
+                                         const QString& err) {
+                               if (!ok) {
+                                   QMessageBox::warning(
+                                       this, QStringLiteral("Web Engelleme"),
+                                       QStringLiteral("Eklenemedi:\n%1").arg(err));
+                                   return;
+                               }
+                               if (m_webEdit)
+                                   m_webEdit->clear();
+                               m_agent->sendCommand(
+                                   QString(), QStringLiteral("reload"), QJsonObject{},
+                                   [this, value](bool ok2, const QJsonDocument&,
+                                                 const QString& err2) {
+                                       m_statusLabel->setText(
+                                           ok2 ? QStringLiteral("'%1' engellendi; "
+                                                                "listeler yenilendi.")
+                                                     .arg(value)
+                                               : QStringLiteral("Engellendi, yenileme "
+                                                                "gönderilemedi: %1")
+                                                     .arg(err2));
+                                       refreshNow();
+                                   });
+                           });
+}
+
+void MainWindow::doWebUnblock()
+{
+    BlockListDialog dlg(QStringLiteral("web"), m_agent, this);
+    dlg.exec();
+    refreshNow();
+}
+
+void MainWindow::doAppBlock()
+{
+    const QString value = m_appEdit ? m_appEdit->text().trimmed() : QString();
+    if (value.isEmpty()) {
+        QMessageBox::information(this, QStringLiteral("Uygulama Engelleme"),
+                                 QStringLiteral("Engellenecek uygulamayı yazın "
+                                                "(örnek: oyun.exe)."));
+        return;
+    }
+    m_agent->addBlockEntry(QStringLiteral("app"), value,
+                           [this, value](bool ok, const QJsonDocument&,
+                                         const QString& err) {
+                               if (!ok) {
+                                   QMessageBox::warning(
+                                       this, QStringLiteral("Uygulama Engelleme"),
+                                       QStringLiteral("Eklenemedi:\n%1").arg(err));
+                                   return;
+                               }
+                               if (m_appEdit)
+                                   m_appEdit->clear();
+                               m_agent->sendCommand(
+                                   QString(), QStringLiteral("reload"), QJsonObject{},
+                                   [this, value](bool ok2, const QJsonDocument&,
+                                                 const QString& err2) {
+                                       m_statusLabel->setText(
+                                           ok2 ? QStringLiteral("'%1' engellendi; "
+                                                                "listeler yenilendi.")
+                                                     .arg(value)
+                                               : QStringLiteral("Engellendi, yenileme "
+                                                                "gönderilemedi: %1")
+                                                     .arg(err2));
+                                       refreshNow();
+                                   });
+                           });
+}
+
+void MainWindow::doAppUnblock()
+{
+    BlockListDialog dlg(QStringLiteral("app"), m_agent, this);
+    dlg.exec();
+    refreshNow();
+}
+
+void MainWindow::doKillTask()
+{
+    const QString name = m_taskEdit ? m_taskEdit->text().trimmed() : QString();
+    if (name.isEmpty()) {
+        QMessageBox::information(this, QStringLiteral("Görev Sonlandır"),
+                                 QStringLiteral("Sonlandırılacak proses adını yazın "
+                                                "(örnek: game.exe)."));
+        return;
+    }
+    QJsonObject payload;
+    payload.insert(QStringLiteral("name"), name);
+    sendToTarget(QStringLiteral("kill_task"), payload,
+                 QStringLiteral("Sonlandırma komutu gönderildi."));
+}
+
+void MainWindow::doTaskGuard(bool on)
+{
+    m_updatingUi = true;
+    if (m_guardAction)
+        m_guardAction->setChecked(on);
+    if (m_guardPageBtn)
+        m_guardPageBtn->setChecked(on);
+    m_updatingUi = false;
+
+    QJsonObject payload;
+    payload.insert(QStringLiteral("enabled"), on);
+    sendToTarget(QStringLiteral("taskguard"), payload,
+                 on ? QStringLiteral("Görev yöneticisi engeli açıldı.")
+                    : QStringLiteral("Görev yöneticisi engeli kapatıldı."));
+}
+
+void MainWindow::doAutoStart(bool on)
+{
+    QJsonObject payload;
+    payload.insert(QStringLiteral("enabled"), on);
+    sendToTarget(QStringLiteral("autostart"), payload,
+                 on ? QStringLiteral("Otomatik başlatma açıldı.")
+                    : QStringLiteral("Otomatik başlatma kapatıldı."));
+}
+
+void MainWindow::doDesktopShortcut()
+{
+    sendToTarget(QStringLiteral("desktop_shortcut"), QJsonObject{},
+                 QStringLiteral("Masaüstü kısayolu komutu gönderildi."));
+}
+
+// -------------------------------------------------------- Ekran & Dosya sayfası
+
+QWidget* MainWindow::buildScreenPage()
+{
+    auto* page = new QWidget(this);
+    auto* v = new QVBoxLayout(page);
+    v->setContentsMargins(26, 20, 26, 16);
+    v->setSpacing(12);
+
+    v->addWidget(pageTitle(QStringLiteral("Ekran & Dosya"), page));
+
+    auto* sub = new QLabel(
+        QStringLiteral("Seçili bilgisayarın ekran görüntüsünü alın, canlı izleyin, "
+                       "dosya gönderin veya bir yol/adres açtırın."),
+        page);
+    sub->setObjectName(QStringLiteral("SubtitleLabel"));
+    sub->setWordWrap(true);
+    v->addWidget(sub);
+
+    v->addWidget(makeTargetLabel());
+
+    auto* shotBtn =
+        bigButton(QStringLiteral("Ekran Görüntüsü Al"), QStringLiteral("#059669"), page);
+    shotBtn->setToolTip(
+        QStringLiteral("Görüntü, hedef bilgisayarın masaüstüne kaydedilir."));
+    v->addWidget(shotBtn);
+    connect(shotBtn, &QPushButton::clicked, this, &MainWindow::doScreenshot);
+
+    auto* row = new QHBoxLayout;
+    row->setSpacing(10);
+    auto* liveBtn = new QPushButton(QStringLiteral("Canlı İzle"), page);
+    auto* ctrlBtn = new QPushButton(QStringLiteral("İzleme ve Kontrol"), page);
+    auto* fileBtn = new QPushButton(QStringLiteral("Dosya Gönder…"), page);
+    for (QPushButton* b : {liveBtn, ctrlBtn, fileBtn}) {
+        b->setMinimumHeight(50);
+        b->setStyleSheet(QStringLiteral(
+            "QPushButton{background:#2563EB;color:#FFFFFF;border:none;border-radius:10px;"
+            "font-size:14px;font-weight:bold;padding:8px 16px;}"
+            "QPushButton:pressed{background:#0F172A;}"));
+    }
+    row->addWidget(liveBtn);
+    row->addWidget(ctrlBtn);
+    row->addWidget(fileBtn);
+    row->addStretch(1);
+    v->addLayout(row);
+
+    connect(liveBtn, &QPushButton::clicked, this, &MainWindow::openLiveView);
+    connect(ctrlBtn, &QPushButton::clicked, this, &MainWindow::openControl);
+    connect(fileBtn, &QPushButton::clicked, this, &MainWindow::sendFileToTarget);
+
+    auto* pathBox = groupBox(QStringLiteral("Yol / Adres Aç"), page);
+    auto* pg = new QHBoxLayout(pathBox);
+    m_pathEdit = lineEdit(QStringLiteral("C:\\Klasör  veya  https://site.com"), pathBox);
+    auto* openBtn = smallButton(QStringLiteral("Aç"), pathBox);
+    pg->addWidget(m_pathEdit, 1);
+    pg->addWidget(openBtn);
+    v->addWidget(pathBox);
+    connect(openBtn, &QPushButton::clicked, this, &MainWindow::doOpenPath);
+
+    auto* note = new QLabel(
+        QStringLiteral("Ekran görüntüsü hedef bilgisayarın masaüstüne "
+                       "\"OptimusLock-Ekran-…png\" olarak kaydedilir."),
+        page);
+    note->setObjectName(QStringLiteral("SubtitleLabel"));
+    note->setWordWrap(true);
+    v->addWidget(note);
+    v->addStretch(1);
+    return page;
+}
+
+void MainWindow::doScreenshot()
+{
+    sendToTarget(QStringLiteral("screenshot"), QJsonObject{},
+                 QStringLiteral("Ekran görüntüsü komutu gönderildi."));
+}
+
+void MainWindow::doOpenPath()
+{
+    const QString path = m_pathEdit ? m_pathEdit->text().trimmed() : QString();
+    if (path.isEmpty()) {
+        QMessageBox::information(this, QStringLiteral("Yol / Adres Aç"),
+                                 QStringLiteral("Açılacak yol veya adresi yazın."));
+        return;
+    }
+    QJsonObject payload;
+    payload.insert(QStringLiteral("path"), path);
+    sendToTarget(QStringLiteral("open_path"), payload,
+                 QStringLiteral("Yol açma komutu gönderildi."));
+}
+
+// -------------------------------------------------------------- Kapatılan sayfası
+
+QWidget* MainWindow::buildLogPage()
+{
+    auto* page = new QWidget(this);
+    auto* v = new QVBoxLayout(page);
+    v->setContentsMargins(26, 20, 26, 16);
+    v->setSpacing(12);
+
+    auto* head = new QHBoxLayout;
+    head->addWidget(pageTitle(QStringLiteral("Kapatılan"), page));
+    head->addStretch(1);
+    auto* refreshBtn = smallButton(QStringLiteral("Yenile"), page);
+    head->addWidget(refreshBtn);
+    v->addLayout(head);
+    connect(refreshBtn, &QPushButton::clicked, this, &MainWindow::refreshNow);
+
+    auto* sub = new QLabel(
+        QStringLiteral("Gönderilen komutların sonuçları: bekliyor, tamamlandı ya da "
+                       "başarısız (hata açıklamasıyla)."),
+        page);
+    sub->setObjectName(QStringLiteral("SubtitleLabel"));
+    sub->setWordWrap(true);
+    v->addWidget(sub);
+
+    m_allLogTable = new QTableWidget(page);
+    m_allLogTable->setColumnCount(5);
+    m_allLogTable->setHorizontalHeaderLabels({
+        QStringLiteral("Zaman"),
+        QStringLiteral("Hedef"),
+        QStringLiteral("Komut"),
+        QStringLiteral("Durum"),
+        QStringLiteral("Hata"),
+    });
+    m_allLogTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+    m_allLogTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
+    m_allLogTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_allLogTable->setAlternatingRowColors(true);
+    m_allLogTable->verticalHeader()->setVisible(false);
+    m_allLogTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    v->addWidget(m_allLogTable, 1);
+    return page;
 }

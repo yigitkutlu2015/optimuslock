@@ -130,6 +130,17 @@ struct Command {
         if (type == QLatin1String("reload")) return QStringLiteral("Engel listesini yenile");
         if (type == QLatin1String("send_file")) return QStringLiteral("Dosya gönder");
         if (type == QLatin1String("message")) return QStringLiteral("Mesaj");
+        if (type == QLatin1String("shutdown")) return QStringLiteral("Bilgisayarı kapat");
+        if (type == QLatin1String("restart")) return QStringLiteral("Yeniden başlat");
+        if (type == QLatin1String("logoff")) return QStringLiteral("Oturumu kapat");
+        if (type == QLatin1String("volume_up")) return QStringLiteral("Sesi aç");
+        if (type == QLatin1String("volume_down")) return QStringLiteral("Sesi kıs");
+        if (type == QLatin1String("mute")) return QStringLiteral("Sesi kes / aç");
+        if (type == QLatin1String("screenshot")) return QStringLiteral("Ekran görüntüsü al");
+        if (type == QLatin1String("open_path")) return QStringLiteral("Yol / adres aç");
+        if (type == QLatin1String("kill_task")) return QStringLiteral("Görevi sonlandır");
+        if (type == QLatin1String("autostart")) return QStringLiteral("Otomatik başlatma");
+        if (type == QLatin1String("desktop_shortcut")) return QStringLiteral("Masaüstü kısayolu");
         return type;
     }
 

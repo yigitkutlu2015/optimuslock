@@ -40,4 +40,14 @@ bool setAutoStart(bool enable, QString* error = nullptr);
 // Masaüstüne çalıştırma kısayolu oluştur
 bool createDesktopShortcut(QString* error = nullptr);
 
+// Güç işlemleri: kapat / yeniden başlat / oturumu kapat
+bool shutdownComputer(QString* error = nullptr);
+bool restartComputer(QString* error = nullptr);
+bool logoffUser(QString* error = nullptr);
+
+// Ses: ana ses seviyesini yüzde puanı kadar değiştir (-100..100),
+// sesi kes / sesi aç
+bool volumeStep(int deltaPercent, QString* error = nullptr);
+bool setMute(bool mute, QString* error = nullptr);
+
 } // namespace Platform

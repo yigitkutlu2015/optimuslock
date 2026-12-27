@@ -10,9 +10,17 @@
 #include "platform/Platform.h"
 #include "stream/ScreenStreamer.h"
 
+#include <QDateTime>
 #include <QDebug>
+#include <QDesktopServices>
+#include <QDir>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QPixmap>
+#include <QScreen>
+#include <QStandardPaths>
+#include <QUrl>
 
 Agent::Agent(const AppConfig& cfg, QObject* parent)
     : QObject(parent)
@@ -82,6 +90,105 @@ Agent::Agent(const AppConfig& cfg, QObject* parent)
                                       p.value(QLatin1String("message")).toString());
                     return {};
                 }
+
+                // --- Yeni uzaktan işlemler (öğretmen arayüzündeki tuşlar) ---
+                auto plat = [](bool ok, const QString& err) -> QString {
+                    if (ok)
+                        return {};
+                    return err.isEmpty() ? QStringLiteral("İşlem başarısız.") : err;
+                };
+
+                if (c.type == QLatin1String("shutdown")) {
+                    QString err;
+                    return plat(Platform::shutdownComputer(&err), err);
+                }
+                if (c.type == QLatin1String("restart")) {
+                    QString err;
+                    return plat(Platform::restartComputer(&err), err);
+                }
+                if (c.type == QLatin1String("logoff")) {
+                    QString err;
+                    return plat(Platform::logoffUser(&err), err);
+                }
+                if (c.type == QLatin1String("volume_up")) {
+                    QString err;
+                    return plat(Platform::volumeStep(+5, &err), err);
+                }
+                if (c.type == QLatin1String("volume_down")) {
+                    QString err;
+                    return plat(Platform::volumeStep(-5, &err), err);
+                }
+                if (c.type == QLatin1String("mute")) {
+                    QString err;
+                    return plat(Platform::setMute(p.value(QLatin1String("enabled")).toBool(true),
+                                                  &err),
+                                err);
+                }
+                if (c.type == QLatin1String("screenshot")) {
+                    QScreen* screen = QGuiApplication::primaryScreen();
+                    if (!screen)
+                        return QStringLiteral("Ekran bulunamadı.");
+                    const QString dir =
+                        QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+                    if (dir.isEmpty())
+                        return QStringLiteral("Masaüstü klasörü bulunamadı.");
+                    QDir().mkpath(dir);
+                    const QString path =
+                        dir + QStringLiteral("/OptimusLock-Ekran-%1.png")
+                                  .arg(QDateTime::currentDateTime().toString(
+                                      QStringLiteral("yyyyMMdd-hhmmss")));
+                    const QPixmap shot = screen->grabWindow(0);
+                    if (shot.isNull() || !shot.save(path, "PNG"))
+                        return QStringLiteral("Ekran görüntüsü kaydedilemedi.");
+                    qInfo() << "Ekran görüntüsü:" << path;
+                    return {};
+                }
+                if (c.type == QLatin1String("open_path")) {
+                    const QString raw = p.value(QLatin1String("path")).toString().trimmed();
+                    if (raw.isEmpty())
+                        return QStringLiteral("Açılacak yol boş.");
+                    const QUrl url =
+                        raw.contains(QLatin1String("://")) ? QUrl(raw) : QUrl::fromLocalFile(raw);
+                    if (!QDesktopServices::openUrl(url))
+                        return QStringLiteral("Açılamadı: %1").arg(raw);
+                    return {};
+                }
+                if (c.type == QLatin1String("kill_task")) {
+                    const QString name =
+                        p.value(QLatin1String("name")).toString().trimmed();
+                    if (name.isEmpty())
+                        return QStringLiteral("Süreç adı boş.");
+                    int killed = 0;
+                    QString lastErr;
+                    const auto procs = Platform::runningProcesses();
+                    for (const Platform::ProcessInfo& proc : procs) {
+                        if (proc.name.compare(name, Qt::CaseInsensitive) != 0)
+                            continue;
+                        QString err;
+                        if (Platform::killProcess(proc.pid, &err))
+                            ++killed;
+                        else
+                            lastErr = err;
+                    }
+                    if (killed == 0) {
+                        return lastErr.isEmpty()
+                                   ? QStringLiteral("Süreç bulunamadı: %1").arg(name)
+                                   : lastErr;
+                    }
+                    qInfo() << "Görev sonlandırıldı:" << name << "x" << killed;
+                    return {};
+                }
+                if (c.type == QLatin1String("autostart")) {
+                    QString err;
+                    return plat(Platform::setAutoStart(
+                                    p.value(QLatin1String("enabled")).toBool(), &err),
+                                err);
+                }
+                if (c.type == QLatin1String("desktop_shortcut")) {
+                    QString err;
+                    return plat(Platform::createDesktopShortcut(&err), err);
+                }
+
                 return QStringLiteral("Bilinmeyen komut: %1").arg(c.type);
             },
             this);

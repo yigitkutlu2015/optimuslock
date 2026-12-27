@@ -685,4 +685,151 @@ bool createDesktopShortcut(QString* error)
 #endif
 }
 
+// Güç işlemleri -------------------------------------------------------------
+bool shutdownComputer(QString* error)
+{
+#ifdef Q_OS_WIN
+    if (!QProcess::startDetached(QStringLiteral("shutdown"),
+                                 {QStringLiteral("/s"), QStringLiteral("/t"),
+                                  QStringLiteral("5")})) {
+        if (error)
+            *error = QStringLiteral("Kapatma komutu başlatılamadı.");
+        return false;
+    }
+    return true;
+#else
+    if (QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("poweroff")}))
+        return true;
+    if (QProcess::startDetached(QStringLiteral("shutdown"),
+                                {QStringLiteral("-h"), QStringLiteral("now")}))
+        return true;
+    if (error)
+        *error = QStringLiteral("Kapatma komutu çalıştırılamadı.");
+    return false;
+#endif
+}
+
+bool restartComputer(QString* error)
+{
+#ifdef Q_OS_WIN
+    if (!QProcess::startDetached(QStringLiteral("shutdown"),
+                                 {QStringLiteral("/r"), QStringLiteral("/t"),
+                                  QStringLiteral("5")})) {
+        if (error)
+            *error = QStringLiteral("Yeniden başlatma komutu başlatılamadı.");
+        return false;
+    }
+    return true;
+#else
+    if (QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("reboot")}))
+        return true;
+    if (QProcess::startDetached(QStringLiteral("shutdown"),
+                                {QStringLiteral("-r"), QStringLiteral("now")}))
+        return true;
+    if (error)
+        *error = QStringLiteral("Yeniden başlatma komutu çalıştırılamadı.");
+    return false;
+#endif
+}
+
+bool logoffUser(QString* error)
+{
+#ifdef Q_OS_WIN
+    if (!QProcess::startDetached(QStringLiteral("shutdown"), {QStringLiteral("/l")})) {
+        if (error)
+            *error = QStringLiteral("Oturum kapatma komutu başlatılamadı.");
+        return false;
+    }
+    return true;
+#else
+    const QString user = qEnvironmentVariable("USER");
+    if (!user.isEmpty() && QProcess::startDetached(QStringLiteral("loginctl"),
+                                                   {QStringLiteral("terminate-user"), user}))
+        return true;
+    if (QProcess::startDetached(QStringLiteral("pkill"),
+                                {QStringLiteral("-KILL"), QStringLiteral("-u"),
+                                 QString::number(getuid())}))
+        return true;
+    if (error)
+        *error = QStringLiteral("Oturum kapatılamadı.");
+    return false;
+#endif
+}
+
+// Ses -----------------------------------------------------------------------
+#ifdef Q_OS_WIN
+// Windows: medya tuşları (ses aç/kıs/ses kes) en güvenilir yoldur;
+// user32 zaten bağlıdır, ses aygıtından bağımsız çalışır.
+void sendMediaKey(DWORD vk)
+{
+    keybd_event(static_cast<BYTE>(vk), 0, 0, 0);
+    keybd_event(static_cast<BYTE>(vk), 0, KEYEVENTF_KEYUP, 0);
+    Sleep(30);
+}
+#endif
+
+bool volumeStep(int deltaPercent, QString* error)
+{
+    deltaPercent = qBound(-100, deltaPercent, 100);
+    if (deltaPercent == 0)
+        return true;
+#ifdef Q_OS_WIN
+    const DWORD vk = deltaPercent > 0 ? VK_VOLUME_UP : VK_VOLUME_DOWN;
+    const int presses = qMax(1, qAbs(deltaPercent) / 2);
+    for (int i = 0; i < presses; ++i)
+        sendMediaKey(vk);
+    return true;
+#else
+    const QString arg = QString::number(qAbs(deltaPercent)) + QLatin1String("%")
+                        + (deltaPercent >= 0 ? QLatin1String("+") : QLatin1String("-"));
+    {
+        QProcess p;
+        p.start(QStringLiteral("amixer"),
+                {QStringLiteral("-q"), QStringLiteral("set"), QStringLiteral("Master"), arg});
+        if (p.waitForFinished(3000) && p.exitCode() == 0)
+            return true;
+    }
+    {
+        QProcess p;
+        p.start(QStringLiteral("pactl"),
+                {QStringLiteral("set-sink-volume"), QStringLiteral("@DEFAULT_SINK@"), arg});
+        if (p.waitForFinished(3000) && p.exitCode() == 0)
+            return true;
+    }
+    if (error)
+        *error = QStringLiteral("Ses düzeyi değiştirilemedi (amixer/pactl yok).");
+    return false;
+#endif
+}
+
+bool setMute(bool mute, QString* error)
+{
+#ifdef Q_OS_WIN
+    Q_UNUSED(mute) // Windows'ta tuş durumu değiştirir; arayüz "kes/aç" olarak kullanılır
+    sendMediaKey(VK_VOLUME_MUTE);
+    return true;
+#else
+    const QStringList onOff = {QStringLiteral("-q"), QStringLiteral("set"),
+                               QStringLiteral("Master"),
+                               mute ? QStringLiteral("mute") : QStringLiteral("unmute")};
+    {
+        QProcess p;
+        p.start(QStringLiteral("amixer"), onOff);
+        if (p.waitForFinished(3000) && p.exitCode() == 0)
+            return true;
+    }
+    {
+        QProcess p;
+        p.start(QStringLiteral("pactl"),
+                {QStringLiteral("set-sink-mute"), QStringLiteral("@DEFAULT_SINK@"),
+                 mute ? QStringLiteral("1") : QStringLiteral("0")});
+        if (p.waitForFinished(3000) && p.exitCode() == 0)
+            return true;
+    }
+    if (error)
+        *error = QStringLiteral("Ses kesilemedi (amixer/pactl yok).");
+    return false;
+#endif
+}
+
 } // namespace Platform
